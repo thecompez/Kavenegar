@@ -49,24 +49,34 @@ jobs:
           grep -Fq '<name>kavenegar.sdk</name>' out/ci/docs/xml/index.xml
   source-layout:
     runs-on: ubuntu-24.04
-    container: debian:sid
     steps:
-      - name: Install formatter
+      - name: Install authority-baseline formatter
         run: |
-          apt-get update
-          if apt-cache show clang-format-18 >/dev/null 2>&1; then
-            apt-get install -y --no-install-recommends git ca-certificates clang-format-18
-            echo "FORMATTER=clang-format-18" >> "$GITHUB_ENV"
-          else
-            apt-get install -y --no-install-recommends git ca-certificates clang-format
-            echo "FORMATTER=clang-format" >> "$GITHUB_ENV"
-          fi
+          sudo apt-get update
+          sudo apt-get install -y clang-format-18 ninja-build
+          clang-format-18 --version
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: thecompez/ai-for-modern-cpp
+          ref: 18a1ad26374e67b23c104d8b88c95273bbc86c03
+          path: out/authority
+          persist-credentials: false
+      - name: Build pinned source audit tool
+        run: |
+          cmake -S out/authority/tools/source_audit -B out/source-audit -G Ninja
+          cmake --build out/source-audit
+          ctest --test-dir out/source-audit --output-on-failure --no-tests=error
       - name: Check owned source formatting
         shell: bash
         run: |
-          "$FORMATTER" --version
-          git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r "$FORMATTER" -i
+          git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r clang-format-18 -i
           git diff --check
-          git diff --no-ext-diff -- src include tests
+          git diff --no-color --no-ext-diff -- src include tests
           git diff --exit-code -- src include tests >/dev/null
+      - name: Check structured source layout
+        if: always()
+        shell: bash
+        run: |
+          git restore -- src include tests
+          git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r out/source-audit/aimcpp_source_audit layout
