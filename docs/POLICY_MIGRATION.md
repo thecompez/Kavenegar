@@ -49,3 +49,11 @@ native CLI migration script was not run locally. No exceptions approved.
 The source audit executable was built from the pinned authority and its
 self-test and layout gate passed. Scope is the selected rules and qualified
 Linux package configuration, not blanket policy conformance.
+
+## Native reconstruction
+
+No new authority revision was found after 18a1ad2. The owner requested the
+native-first design under MOD-025–030. A separate development branch preserves
+the previously qualified textual/ABI contract; the new candidate moves the
+public ownership rather than silently replacing the earlier package. The pin
+remains unchanged and previous verification is historical for this branch.

@@ -54,3 +54,14 @@ Latest accepted executable-input revision: [e920f2b](https://github.com/thecompe
 No additional approved tracked package is dependency-ready. Unqualified platform,
 live-service, parser-fuzzing and specialized DTO work remain outside this
 migration; do not convert them into accepted scope or release claims.
+
+## Native ownership reconstruction (separate 2.0.0 candidate)
+
+| ID | Depends on | Acceptance | State |
+|---|---|---|---|
+| NAT-01 | HYG-03 | Move declarations and definitions to native owners; preserve source API and reflection | Implemented / unverified |
+| NAT-02 | NAT-01 | Single archive, import-only headers, actual graph and independent consumers | Implemented / unverified |
+| NAT-03 | NAT-02 | V4 builds, documentation, layout, ABI/version negatives | Pending verification |
+
+Historical LIB/HYG evidence remains on 16e2dc6; it does not qualify the native
+candidate. Native acceptance 0/3 pending CI. No release or merge implied.

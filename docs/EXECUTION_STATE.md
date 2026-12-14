@@ -141,3 +141,13 @@ State: HYG-01–03 verified, prior LIB-01–03 evidence retained and requalified
 Next action: no additional approved tracked package remains; stop at this
 mission boundary rather than invent features or expand compatibility promises.
 No merge, tag, release, or live service operation authorized or performed.
+
+## Active native reconstruction
+
+Execution Level: HIGH (continuation). Authority unchanged at 18a1ad26374e67b23c104d8b88c95273bbc86c03.
+Base 16e2dc67924e854cc2d1614afc71edd96436fcc5. Owner requested rebuilding according to current rules.
+Separate branch modernize/native-cpp26-sdk; prior qualified branch retained.
+2.0.0 development package differentiates the changed ABI; no release authorized.
+Native module ownership, import-only header convenience, C++26 and libcurl only.
+No independent textual support on this candidate. Current state: implemented,
+verification pending. Next action: inspect exact CI and correct causal failures.

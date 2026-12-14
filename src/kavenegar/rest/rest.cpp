@@ -26,7 +26,7 @@ module;
 
 module kavenegar.rest;
 
-import kavenegar.compat;
+import kavenegar.transport;
 
 namespace kavenegar::rest {
 

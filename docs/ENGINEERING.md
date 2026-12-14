@@ -74,3 +74,15 @@ clang-format 18.1.3, native source-audit 1/1 self-test and 23-file layout gate.
 The existing MIT LICENSE notice was retained; no inferred legal ownership
 or year was introduced. Interactive IDE presentation and new compatibility
 variants remain NOT VERIFIED. See [execution evidence](EXECUTION_STATE.md).
+
+## Native ownership reconstruction candidate
+
+Historical evidence above applies to the previous global-module package only.
+This branch moves the canonical public declarations and their Doxygen into
+json.cppm, model.cppm, transport.cppm and sdk.cppm, and attaches implementations
+to their primary named modules. The prior compatibility bridge is removed.
+Headers are guarded imports, not declaration owners. CMake builds one archive,
+with an interface-only convenience target, and installs the public module closure.
+The existing reflection annotations, route materialization and parser behavior
+are retained. Independent requalification is required; do not inherit prior ABI
+or consumer-mode claims. The prior accepted branch remains unchanged.

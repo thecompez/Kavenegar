@@ -30,7 +30,7 @@ if(NOT header_count EQUAL 4 OR NOT module_count EQUAL 4)
     message(FATAL_ERROR "Unexpected installed header/module count: ${installed_headers}; ${installed_modules}")
 endif()
 foreach(path IN LISTS installed_modules)
-    if(path MATCHES "/(compat|codec|rest)/")
+    if(path MATCHES "/(codec|rest)/")
         message(FATAL_ERROR "Private module installed: ${path}")
     endif()
 endforeach()
@@ -54,16 +54,16 @@ endforeach()
 # Negative package discovery: a non-advertised exact version must be rejected.
 file(MAKE_DIRECTORY "${work}/negative")
 file(WRITE "${work}/negative/CMakeLists.txt"
-    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 99.0.0 EXACT CONFIG REQUIRED)\n")
+    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 1.0.0 EXACT CONFIG REQUIRED)\n")
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${work}/negative" -B "${work}/negative-build"
     -G Ninja "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_PREFIX_PATH=${work}/relocated"
     RESULT_VARIABLE rejected OUTPUT_VARIABLE output ERROR_VARIABLE errors)
-if(rejected EQUAL 0 OR NOT errors MATCHES "99\\.0\\.0")
+if(rejected EQUAL 0 OR NOT errors MATCHES "1\\.0\\.0")
     message(FATAL_ERROR "Unsupported package version was not rejected with a useful diagnostic")
 endif()
 # An incompatible libstdc++ ABI and an unknown component must be rejected at discovery.
 file(WRITE "${work}/negative/CMakeLists.txt"
-    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 1.0.0 EXACT CONFIG REQUIRED COMPONENTS Headers)\n")
+    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 2.0.0 EXACT CONFIG REQUIRED COMPONENTS Headers)\n")
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${work}/negative" -B "${work}/negative-abi"
     -G Ninja "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_PREFIX_PATH=${work}/relocated"
     "-DCMAKE_CXX_FLAGS=-D_GLIBCXX_USE_CXX11_ABI=0"
@@ -72,7 +72,7 @@ if(rejected EQUAL 0 OR NOT errors MATCHES "libstdc[+][+] C[+][+]11 ABI")
     message(FATAL_ERROR "Unsupported libstdc++ ABI was not rejected: ${output}\n${errors}")
 endif()
 file(WRITE "${work}/negative/CMakeLists.txt"
-    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 1.0.0 EXACT CONFIG REQUIRED COMPONENTS Shared)\n")
+    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 2.0.0 EXACT CONFIG REQUIRED COMPONENTS Shared)\n")
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${work}/negative" -B "${work}/negative-component"
     -G Ninja "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_PREFIX_PATH=${work}/relocated"
     RESULT_VARIABLE rejected OUTPUT_VARIABLE output ERROR_VARIABLE errors)

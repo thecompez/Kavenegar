@@ -8,7 +8,7 @@
 
 // SPDX-License-Identifier: MIT
 
-#include <kavenegar/client.hpp>
+module;
 
 #include <algorithm>
 #include <cstddef>
@@ -20,6 +20,8 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+
+module kavenegar.sdk;
 
 import kavenegar.codec;
 import kavenegar.rest;

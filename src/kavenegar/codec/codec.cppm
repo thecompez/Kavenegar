@@ -19,7 +19,7 @@ module;
  */
 export module kavenegar.codec;
 
-import kavenegar.compat;
+import kavenegar.transport;
 
 export namespace kavenegar::codec {
 

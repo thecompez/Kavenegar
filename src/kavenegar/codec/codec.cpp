@@ -25,7 +25,7 @@ module;
 
 module kavenegar.codec;
 
-import kavenegar.compat;
+import kavenegar.transport;
 
 namespace kavenegar::codec {
 

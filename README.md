@@ -1,9 +1,9 @@
 # Kavenegar C++26 SDK
 
-Module-first synchronous SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
+Native-module synchronous SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
 The only direct external library is libcurl for HTTPS/TLS. JSON parsing, encoding, DTO
 mapping and compile-time route validation are implemented in standard C++.
-Native C++26 static reflection and P3394 annotations are mandatory. Public headers and named module facades share one declaration owner; no older-language fallback.
+Native C++26 static reflection and P3394 annotations are mandatory. Public declarations are owned by named modules. Optional headers only import those modules; no older-language or module-free fallback.
 
 ## Build
 
@@ -19,16 +19,16 @@ ctest --test-dir out/debug --output-on-failure --no-tests=error
 
 Source integration: `add_subdirectory(Kavenegar)`, link `Kavenegar::Sdk`, and
 `import kavenegar.sdk;`. Or link `Kavenegar::Headers` and
-`#include <kavenegar/client.hpp>` without consumer module scanning.
+`#include <kavenegar/client.hpp>` with consumer module scanning enabled.
 
-Installed static package (qualified on GCC 16.2.0 / libstdc++ / Linux x86-64, Debug and Release; see the roadmap):
+Installed static package (2.0.0 native-ownership candidate; verification tracked in the roadmap):
 
 ```sh
 cmake --install out/debug --prefix /path/to/sdk
 ```
 
 ```cmake
-find_package(Kavenegar 1.0.0 EXACT CONFIG REQUIRED COMPONENTS Headers)
+find_package(Kavenegar 2.0.0 EXACT CONFIG REQUIRED COMPONENTS Headers)
 target_link_libraries(my_app PRIVATE Kavenegar::Headers)
 # For named imports, request COMPONENTS Modules and link Kavenegar::Sdk instead.
 ```
@@ -60,12 +60,12 @@ int main()
 ## Architecture
 
 ```text
-Canonical textual API (client / model / transport / json)
-  <- public module facades (sdk / model / transport / json)
-  <- private kavenegar.compat bridge
-       <- kavenegar.rest (private route preparation)
-       <- kavenegar.codec (private reflected wire mapping)
-Client implementation -> REST / codec / transport implementations
+kavenegar.sdk (owns Client; re-exports model and transport)
+  -> kavenegar.model (owns DTOs and reflected route schemas)
+  -> kavenegar.transport (owns injectable HTTPS contract)
+       -> kavenegar.model -> kavenegar.json (owns Value)
+  implementation -> private kavenegar.rest and kavenegar.codec
+                     -> kavenegar.transport
 ```
 
 The transport's raw HTTP response is deliberately distinct from a validated API response.
@@ -93,4 +93,4 @@ Do not log keys, request URLs, or raw response bodies. Sending messages can incu
 MIT license. This branch is a migration candidate, not a published release.
 
 The repository's source organization is described in [engineering](docs/ENGINEERING.md).
-The installed public headers are independently textual, not import-only wrappers.
+The installed public headers are import-only wrappers. This is an intentionally incompatible ABI candidate; rebuild all consumers, do not mix old and new binaries. The previously qualified textual interface remains on modernize/cpp26-sdk.

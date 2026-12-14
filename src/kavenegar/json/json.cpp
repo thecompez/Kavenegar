@@ -8,7 +8,7 @@
 
 // SPDX-License-Identifier: MIT
 
-#include <kavenegar/json.hpp>
+module;
 
 #include <charconv>
 #include <cmath>
@@ -23,6 +23,8 @@
 #include <utility>
 #include <variant>
 #include <vector>
+
+module kavenegar.json;
 
 namespace kavenegar::json {
 
