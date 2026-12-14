@@ -153,3 +153,12 @@ No independent textual support on this candidate. Current state: implemented,
 verification pending. Next action: inspect exact CI and correct causal failures.
 
 First native candidate 68bf233 / CI 49383633171: GCC 16.2 Debug and Release full builds and five producer tests each passed; layout passed. Independent relocated header consumers failed with unknown compiled module interface. The optional import-only mode is therefore removed (not qualified). The old branch retains textual headers. Re-run native imports and cross-TU identity plus explicit Headers rejection, Doxygen and source layout. Do not claim header support.
+
+Owner follow-up: restore include/kavenegar/{client,model,transport,json}.hpp
+as guarded imports. Prior 68f63a5 / run 49384136610 passed both GCC jobs
+including native installed consumers and Doxygen; source layout reported one
+missing blank line in sdk_tests.cpp. Correct that line. Header wrappers now
+require an explicit import before the include on GCC/CMake; test all four
+installed wrappers, double inclusion, regression parity and mixed TUs.
+Do not claim include-only or independently textual support for 2.0.0.
+The old 1.0.0 branch and policy lock remain unchanged. Fresh CI required.

@@ -3,7 +3,7 @@
 Native-module synchronous SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
 The only direct external library is libcurl for HTTPS/TLS. JSON parsing, encoding, DTO
 mapping and compile-time route validation are implemented in standard C++.
-Native C++26 static reflection and P3394 annotations are mandatory. Public declarations are owned by named modules. No unqualified header wrappers or older-language/module-free fallback.
+Native C++26 static reflection and P3394 annotations are mandatory. Public declarations are owned by named modules. Four optional import-based headers retain the include paths; there is no older-language/module-free fallback.
 
 ## Build
 
@@ -91,4 +91,20 @@ Do not log keys, request URLs, or raw response bodies. Sending messages can incu
 MIT license. This branch is a migration candidate, not a published release.
 
 The repository's source organization is described in [engineering](docs/ENGINEERING.md).
-The candidate is module-only. GCC 16.2/CMake 4.4 failed to discover imports inside headers in a relocated consumer; the prior independently textual package remains on modernize/cpp26-sdk. Rebuild all consumers and do not mix binaries.
+## Import-based headers
+
+The four headers in `include/kavenegar/` contain only guarded imports. With
+GCC 16.2 and CMake 4.4, put a direct import in each consuming translation unit
+before including its wrapper so the dependency scanner discovers the BMI:
+
+```cpp
+import kavenegar.sdk;
+
+#include <kavenegar/client.hpp>
+```
+
+Link `Kavenegar::Headers` (installed component `Headers`) or `Kavenegar::Sdk`;
+both require module scanning. Direct import alone is preferred for new code.
+Include-only consumption without a direct import is not qualified. The previous
+independently textual C++26 package remains on `modernize/cpp26-sdk`.
+Rebuild all consumers and do not mix 1.0.0 and 2.0.0 binaries.

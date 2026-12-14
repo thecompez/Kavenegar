@@ -11,7 +11,7 @@ find_package(CURL 7.85 REQUIRED)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-# One native module-owned archive; no unqualified header interface.
+# One native module-owned archive; optional headers import the same entities.
 add_library(kavenegar STATIC)
 add_library(Kavenegar::Sdk ALIAS kavenegar)
 set_target_properties(kavenegar PROPERTIES
@@ -22,6 +22,11 @@ target_compile_features(kavenegar PUBLIC cxx_std_26)
 target_compile_options(kavenegar PUBLIC -freflection)
 target_link_libraries(kavenegar PRIVATE CURL::libcurl)
 
+set(public_headers
+    include/kavenegar/client.hpp
+    include/kavenegar/json.hpp
+    include/kavenegar/model.hpp
+    include/kavenegar/transport.hpp)
 set(public_modules
     src/kavenegar/json/json.cppm
     src/kavenegar/model/model.cppm
@@ -37,15 +42,27 @@ set(implementations
     src/kavenegar/codec/codec.cpp
     src/kavenegar/rest/rest.cpp)
 target_sources(kavenegar
+    PUBLIC FILE_SET public_headers TYPE HEADERS
+        BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        FILES ${public_headers}
     PUBLIC FILE_SET CXX_MODULES FILES ${public_modules}
     PRIVATE FILE_SET internal_modules TYPE CXX_MODULES FILES ${private_modules}
     PRIVATE ${implementations})
+# The wrapper target requires the same explicit module discovery as Sdk.
+add_library(kavenegar_headers INTERFACE)
+add_library(Kavenegar::Headers ALIAS kavenegar_headers)
+set_target_properties(kavenegar_headers PROPERTIES EXPORT_NAME Headers)
+target_link_libraries(kavenegar_headers INTERFACE Kavenegar::Sdk)
+
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/include" PREFIX "Public Import Headers"
+    FILES ${public_headers})
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "SDK Sources"
     FILES ${public_modules} ${private_modules} ${implementations})
 
 set(package_directory "${CMAKE_INSTALL_LIBDIR}/cmake/Kavenegar")
-install(TARGETS kavenegar EXPORT KavenegarTargets
+install(TARGETS kavenegar kavenegar_headers EXPORT KavenegarTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    FILE_SET public_headers DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILE_SET CXX_MODULES DESTINATION "${CMAKE_INSTALL_DATADIR}/kavenegar/modules")
 install(EXPORT KavenegarTargets
     NAMESPACE Kavenegar:: DESTINATION "${package_directory}"

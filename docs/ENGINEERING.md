@@ -7,7 +7,7 @@ declaration ownership (MOD-001–014), explicit recoverable errors (ERR-001),
 resource lifetime (RES-001), target-local CMake (BLD-001–004), and native reflection
 for actual metadata duplication (MDL-008). Full unrelated policy conformance is not asserted.
 
-## Boundaries
+## Historical boundaries (1.0.0)
 
 - JSON, model, transport and client public contracts are owned by the canonical
   global-module headers. Their named module facades re-export those same entities.
@@ -87,4 +87,4 @@ The existing reflection annotations, route materialization and parser behavior
 are retained. Independent requalification is required; do not inherit prior ABI
 or consumer-mode claims. The prior accepted branch remains unchanged.
 
-The first native candidate passed producer Debug/Release and layout but failed relocated import-only header dependency discovery (CI 49383633171). Remove those wrappers and select the module-only distribution mode; the prior independently textual branch remains available. Requalify the native package and Doxygen.
+The first native candidate passed producer Debug/Release and layout but failed relocated import-only header dependency discovery (CI 49383633171). The wrappers were temporarily removed. At the owner's request, restore them with the explicit direct-import prerequisite required by GCC/CMake scanning. The prior independently textual branch remains available. Requalify the native and wrapper package modes and Doxygen.

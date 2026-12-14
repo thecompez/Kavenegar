@@ -26,7 +26,7 @@ file(GLOB_RECURSE installed_headers RELATIVE "${work}/relocated" "${work}/reloca
 file(GLOB_RECURSE installed_modules RELATIVE "${work}/relocated" "${work}/relocated/*.cppm")
 list(LENGTH installed_headers header_count)
 list(LENGTH installed_modules module_count)
-if(NOT header_count EQUAL 0 OR NOT module_count EQUAL 4)
+if(NOT header_count EQUAL 4 OR NOT module_count EQUAL 4)
     message(FATAL_ERROR "Unexpected installed header/module count: ${installed_headers}; ${installed_modules}")
 endif()
 foreach(path IN LISTS installed_modules)
@@ -43,7 +43,7 @@ file(COPY "${ROOT}/tests/consumers/CMakeLists.txt"
           "${ROOT}/tests/json_tests.cpp"
           "${ROOT}/tests/reflection_tests.cpp"
      DESTINATION "${work}/source")
-foreach(mode IN ITEMS modules multi-tu)
+foreach(mode IN ITEMS modules wrappers multi-tu)
     run("${CMAKE_COMMAND}" -S "${work}/source" -B "${work}/${mode}" -G Ninja
         "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}"
         "-DCMAKE_PREFIX_PATH=${work}/relocated" "-DMODE=${mode}"
@@ -72,11 +72,11 @@ if(rejected EQUAL 0 OR NOT errors MATCHES "libstdc[+][+] C[+][+]11 ABI")
     message(FATAL_ERROR "Unsupported libstdc++ ABI was not rejected: ${output}\n${errors}")
 endif()
 file(WRITE "${work}/negative/CMakeLists.txt"
-    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 2.0.0 EXACT CONFIG REQUIRED COMPONENTS Headers)\n")
+    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 2.0.0 EXACT CONFIG REQUIRED COMPONENTS Textual)\n")
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${work}/negative" -B "${work}/negative-component"
     -G Ninja "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_PREFIX_PATH=${work}/relocated"
     RESULT_VARIABLE rejected OUTPUT_VARIABLE output ERROR_VARIABLE errors)
 if(rejected EQUAL 0 OR NOT errors MATCHES "Unsupported Kavenegar component")
-    message(FATAL_ERROR "Unsupported textual header component was not rejected: ${output}\n${errors}")
+    message(FATAL_ERROR "Unsupported independently textual component was not rejected: ${output}\n${errors}")
 endif()
 message(STATUS "Relocated installed-package consumers and negative version/ABI/component checks passed")

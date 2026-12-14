@@ -60,7 +60,7 @@ migration; do not convert them into accepted scope or release claims.
 | ID | Depends on | Acceptance | State |
 |---|---|---|---|
 | NAT-01 | HYG-03 | Move declarations and definitions to native owners; preserve source API and reflection | Implemented / unverified |
-| NAT-02 | NAT-01 | Single archive, module-only package, actual graph and independent consumers | Implemented / unverified |
+| NAT-02 | NAT-01 | Single archive, import-based headers with explicit imports, actual graph and independent consumers | Implemented / unverified |
 | NAT-03 | NAT-02 | V4 builds, documentation, layout, ABI/version negatives | Pending verification |
 
 Historical LIB/HYG evidence remains on 16e2dc6; it does not qualify the native

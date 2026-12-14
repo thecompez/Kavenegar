@@ -1,7 +1,9 @@
 # REST API contracts
 
-All public operations use one implementation and the same canonical declarations through
-`#include <kavenegar/client.hpp>` or `import kavenegar.sdk;`. See [consumer compatibility](COMPATIBILITY.md).
+All public operations use one native module-owned implementation through
+`import kavenegar.sdk;`. The optional `client.hpp` wrapper requires an explicit
+import in the consuming translation unit on the qualified GCC/CMake toolchain.
+See [consumer compatibility](COMPATIBILITY.md).
 
 ## Endpoint map
 
