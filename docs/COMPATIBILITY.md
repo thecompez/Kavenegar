@@ -30,8 +30,10 @@ existing entities through using-declarations; they do not define copies.
 The client, JSON value and curl transport definitions attach to the global
 module in their owning ordinary implementation units. REST preparation and
 reflection codecs retain private named-module ownership, and are not exported
-or installed. Private code consumes the same public declarations in its global
-module fragment; it does not declare a second model.
+or installed. Private REST and codec units import the private kavenegar.compat bridge; its
+single global module fragment includes transport.hpp and transitive model/JSON declarations.
+Public facades and the three global-module definition units retain intentional
+header boundaries to preserve entity identity. The bridge is not their owner.
 
 The archive containing implementation is linked once, and module facades
 contain no duplicate implementation. Existing namespace, public signatures,
@@ -55,8 +57,9 @@ cross-compiler ABI, shared library, older C++ language or package-manager
 support is claimed. Header consumers use the Headers component; installed
 module consumers require CMake 4.4+ and Ninja and explicitly select Modules.
 Public module sources and CMake metadata are installed; no portable BMI claim.
-Libcurl and the producer's optional pkg-config link dependency are discovered
-by the package. Private module interfaces, source implementations, tests and
+CURL::libcurl is the sole curl integration, resolved by the installed package.
+The qualified setup uses the system shared libcurl with a static SDK;
+other curl linkage variants are not qualified. Private module interfaces, source implementations, tests and
 credentials are not installed. The independent verifier relocates the install
 prefix before discovery and exercises all existing offline contract tests in
 each advertised mode, direct headers/imports, mixed-TU behavior and version,

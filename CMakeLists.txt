@@ -21,12 +21,15 @@ set_target_properties(kavenegar_core PROPERTIES
 target_compile_features(kavenegar_core PUBLIC cxx_std_26)
 target_compile_options(kavenegar_core PUBLIC -freflection)
 target_sources(kavenegar_core
-    PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
+    PUBLIC FILE_SET public_headers TYPE HEADERS
+        BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        FILES
         include/kavenegar/client.hpp
         include/kavenegar/model.hpp
         include/kavenegar/json.hpp
         include/kavenegar/transport.hpp
     PRIVATE FILE_SET internal_modules TYPE CXX_MODULES FILES
+        src/kavenegar/compat/compat.cppm
         src/kavenegar/codec/codec.cppm
         src/kavenegar/rest/rest.cppm
     PRIVATE
@@ -60,22 +63,23 @@ target_sources(kavenegar PUBLIC FILE_SET CXX_MODULES FILES
     src/kavenegar/transport/transport.cppm
     src/kavenegar/sdk/sdk.cppm)
 
-set(KAVENEGAR_PACKAGE_PKGCONFIG OFF)
-if(UNIX)
-    find_package(PkgConfig QUIET)
-    if(PkgConfig_FOUND)
-        pkg_check_modules(CURL_LINK QUIET IMPORTED_TARGET libcurl)
-        if(TARGET PkgConfig::CURL_LINK)
-            target_link_libraries(kavenegar_core PRIVATE PkgConfig::CURL_LINK)
-            set(KAVENEGAR_PACKAGE_PKGCONFIG ON)
-        endif()
-    endif()
-endif()
+# Use one upstream curl target; the package resolves the same target.
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/include" PREFIX "Public Headers"
+    FILES include/kavenegar/client.hpp include/kavenegar/model.hpp
+          include/kavenegar/json.hpp include/kavenegar/transport.hpp)
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "SDK Sources"
+    FILES src/kavenegar/compat/compat.cppm
+          src/kavenegar/codec/codec.cppm src/kavenegar/codec/codec.cpp
+          src/kavenegar/rest/rest.cppm src/kavenegar/rest/rest.cpp
+          src/kavenegar/json/json.cppm src/kavenegar/json/json.cpp
+          src/kavenegar/model/model.cppm src/kavenegar/transport/transport.cppm
+          src/kavenegar/transport/curl_transport.cpp
+          src/kavenegar/sdk/sdk.cppm src/kavenegar/sdk/sdk.cpp)
 
 set(package_directory "${CMAKE_INSTALL_LIBDIR}/cmake/Kavenegar")
 install(TARGETS kavenegar_core EXPORT KavenegarHeaderTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-    FILE_SET HEADERS DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+    FILE_SET public_headers DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 install(TARGETS kavenegar EXPORT KavenegarModuleTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     FILE_SET CXX_MODULES DESTINATION "${CMAKE_INSTALL_DATADIR}/kavenegar/modules")

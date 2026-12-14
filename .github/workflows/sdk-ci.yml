@@ -19,13 +19,18 @@ jobs:
       - name: Install GCC 16 and build dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates g++-16 cmake ninja-build libcurl4-openssl-dev pkg-config doxygen graphviz
+          apt-get install -y --no-install-recommends git ca-certificates g++-16 cmake ninja-build libcurl4-openssl-dev doxygen graphviz
           g++-16 --version
           cmake --version
           ninja --version
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Configure with mandatory native reflection
-        run: cmake -S . -B out/ci -G Ninja -DCMAKE_CXX_COMPILER=g++-16 -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} -DKAVENEGAR_BUILD_DOCS=ON
+        run: |
+          mkdir -p out/ci/.cmake/api/v1/query
+          touch out/ci/.cmake/api/v1/query/codemodel-v2
+          cmake -S . -B out/ci -G Ninja -DCMAKE_CXX_COMPILER=g++-16 -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} -DKAVENEGAR_BUILD_DOCS=ON
+      - name: Audit generated CMake source model
+        run: cmake -DROOT="$PWD" -DBUILD="$PWD/out/ci" -P tests/build_graph.cmake
       - name: Build
         run: cmake --build out/ci --parallel 2
       - name: Offline tests
@@ -39,3 +44,29 @@ jobs:
           test -s out/ci/docs/html/index.html
           test -s out/ci/docs/xml/index.xml
           grep -Fq '<name>kavenegar::sdk::Client</name>' out/ci/docs/xml/index.xml
+          grep -Fq '<name>decodeAccount</name>' out/ci/docs/xml/index.xml
+          grep -Fq '<name>send</name>' out/ci/docs/xml/index.xml
+          grep -Fq '<name>kavenegar.sdk</name>' out/ci/docs/xml/index.xml
+  source-layout:
+    runs-on: ubuntu-24.04
+    container: debian:sid
+    steps:
+      - name: Install formatter
+        run: |
+          apt-get update
+          if apt-cache show clang-format-18 >/dev/null 2>&1; then
+            apt-get install -y --no-install-recommends git ca-certificates clang-format-18
+            echo "FORMATTER=clang-format-18" >> "$GITHUB_ENV"
+          else
+            apt-get install -y --no-install-recommends git ca-certificates clang-format
+            echo "FORMATTER=clang-format" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check owned source formatting
+        shell: bash
+        run: |
+          "$FORMATTER" --version
+          git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r "$FORMATTER" -i
+          git diff --check
+          git diff --no-ext-diff -- src include tests
+          git diff --exit-code -- src include tests >/dev/null

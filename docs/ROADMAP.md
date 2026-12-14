@@ -28,3 +28,15 @@ live service, parser fuzzing, and full unrelated policy conformance are not veri
 Last accepted executable-input revision: [69cb4e1](https://github.com/thecompez/Kavenegar/commit/69cb4e132fe8a5d3a3be4a93808cef4ba6162226).
 Evidence: [CI 49366506457](https://github.com/thecompez/Kavenegar/actions/runs/49366506457).
 Recovery / execution record: [execution state](EXECUTION_STATE.md).
+
+## Added scope: source and CMake hygiene
+
+| ID | Depends on | Acceptance | State |
+|---|---|---|---|
+| HYG-01 | LIB-03 | Authority diff, source metadata and public documentation | Implemented / unverified |
+| HYG-02 | HYG-01 | Private bridge, real header sets, one curl target, codemodel and relocated consumers | Implemented / unverified |
+| HYG-03 | HYG-02 | Formatting and documentation verification, final lock | Implemented / unverified |
+
+Baseline LIB coverage remains 3/3 at the previous accepted revision; new scope
+0/3, combined 3/6 (50%) historical package coverage pending requalification.
+No other approved roadmap package is ready until this migration is accepted.

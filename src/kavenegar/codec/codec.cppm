@@ -10,8 +10,6 @@
 
 module;
 
-#include <kavenegar/transport.hpp>
-
 #include <expected>
 #include <vector>
 
@@ -21,26 +19,58 @@ module;
  */
 export module kavenegar.codec;
 
+import kavenegar.compat;
+
 export namespace kavenegar::codec {
 
-/** Validates the HTTP/API envelope and preserves the bounded JSON entries. */
+/**
+ * @brief Validates the HTTP/API envelope and preserves the bounded JSON entries.
+ * @param result Owned HTTP response or transport error, consumed by this call.
+ * @return Validated envelope or a transport, HTTP, protocol or API error.
+ * @throws std::bad_alloc If allocation fails.
+ */
 [[nodiscard]] auto decodeEnvelope(transport::TransportResult result) -> model::Result;
 
-/** Maps message records by reflected member metadata. */
+/**
+ * @brief Maps message records by reflected member metadata.
+ * @param response Borrowed validated envelope.
+ * @return Owned message records or a protocol error; missing optional fields remain absent.
+ * @throws std::bad_alloc If allocation fails.
+ */
 [[nodiscard]] auto decodeMessages(const model::Response& response)
     -> std::expected<std::vector<model::Message>, model::Error>;
 
-/** Maps account information by reflected member metadata. */
+/**
+ * @brief Maps account information by reflected member metadata.
+ * @param response Borrowed validated envelope.
+ * @return Owned account record or a protocol error.
+ * @throws std::bad_alloc If allocation fails.
+ */
 [[nodiscard]] auto decodeAccount(const model::Response& response)
     -> std::expected<model::Account, model::Error>;
 
-/** Appends the present SMS options using compile-time field names. */
+/**
+ * @brief Appends the present SMS options using compile-time field names.
+ * @param fields Destination fields, mutated by appending present values.
+ * @param options Borrowed options; not retained.
+ * @throws std::bad_alloc If allocation fails. Destination may contain a partial append.
+ */
 auto appendOptions(model::Parameters& fields, const model::SendOptions& options) -> void;
 
-/** Appends the present batch options, including numeric JSON arrays. */
+/**
+ * @brief Appends the present batch options, including numeric JSON arrays.
+ * @param fields Destination fields, mutated by appending present values.
+ * @param options Borrowed options; not retained.
+ * @throws std::bad_alloc If allocation fails. Destination may contain a partial append.
+ */
 auto appendOptions(model::Parameters& fields, const model::BatchOptions& options) -> void;
 
-/** Appends the present verification options using compile-time field names. */
+/**
+ * @brief Appends the present verification options using compile-time field names.
+ * @param fields Destination fields, mutated by appending present values.
+ * @param options Borrowed options; not retained.
+ * @throws std::bad_alloc If allocation fails. Destination may contain a partial append.
+ */
 auto appendOptions(model::Parameters& fields, const model::VerifyOptions& options) -> void;
 
 }

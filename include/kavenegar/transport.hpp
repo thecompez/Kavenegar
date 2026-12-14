@@ -46,7 +46,7 @@ struct Request {
 
 /** Raw HTTP response before service-envelope validation. */
 struct HttpResponse {
-    /** @brief HTTP or delivery status according to the enclosing record. */
+    /** @brief HTTP response status before service-envelope validation. */
     long status{};
     /** @brief Owned response bytes; may contain private data. */
     std::string body;
@@ -55,13 +55,18 @@ struct HttpResponse {
 /** Transport success only means an HTTP exchange completed. */
 using TransportResult = std::expected<HttpResponse, model::Error>;
 
-/** Synchronous injectable transport; the request reference must not escape. */
+/**
+ * @brief Synchronous injectable transport.
+ * @details The request is borrowed only during invocation; the returned result owns
+ * its bytes. A custom transport must be thread-safe if used concurrently.
+ * Exceptions propagate to the caller. Credentials and request data are sensitive.
+ */
 using Transport = std::function<TransportResult(const Request&)>;
 
 /**
  * @brief Performs one bounded HTTPS exchange using libcurl.
  * @param request Borrowed request; not retained.
- * @return Raw HTTP response or transport error.
+ * @return Owned raw HTTP response or recoverable transport error.
  * @details TLS peer and hostname validation are mandatory. No redirects or automatic retry.
  * @warning A failed exchange may already have reached the service.
  */

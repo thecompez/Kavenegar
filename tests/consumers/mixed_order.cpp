@@ -1,3 +1,13 @@
+/**
+ * @file tests/consumers/mixed_order.cpp
+ * @brief Installed include-before-import type identity test.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 #include <concepts>
 #include <kavenegar/client.hpp>
 

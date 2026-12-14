@@ -54,3 +54,12 @@ endpoint responses, and full policy conformance remain NOT VERIFIED.
 
 No secret credentials are used by tests. The Debian sid CI toolchain is moving, not an
 immutable reproducible toolchain lock. libcurl is the sole direct runtime library dependency.
+
+## Source and build hygiene migration
+
+The previously qualified public declarations retain global-module attachment;
+REST and codec retain named-module ownership. Their imports share one private
+compatibility bridge. The public header file set is explicit, and CMake source
+groups organize actual sources without changing generated BMI or synthetic
+targets. CURL::libcurl is the sole external dependency target. No JSON
+dependency implementation header is compiled. See [compatibility](COMPATIBILITY.md).

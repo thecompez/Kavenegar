@@ -10,8 +10,6 @@
 
 module;
 
-#include <kavenegar/transport.hpp>
-
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -26,6 +24,8 @@ module;
 #include <vector>
 
 module kavenegar.codec;
+
+import kavenegar.compat;
 
 namespace kavenegar::codec {
 

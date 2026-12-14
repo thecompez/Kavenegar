@@ -21,6 +21,19 @@ file(RENAME "${work}/original" "${work}/relocated")
 if(EXISTS "${work}/original")
     message(FATAL_ERROR "Installation was not relocated")
 endif()
+# Audit the intentional installed surface independently of successful linking.
+file(GLOB_RECURSE installed_headers RELATIVE "${work}/relocated" "${work}/relocated/*.hpp")
+file(GLOB_RECURSE installed_modules RELATIVE "${work}/relocated" "${work}/relocated/*.cppm")
+list(LENGTH installed_headers header_count)
+list(LENGTH installed_modules module_count)
+if(NOT header_count EQUAL 4 OR NOT module_count EQUAL 4)
+    message(FATAL_ERROR "Unexpected installed header/module count: ${installed_headers}; ${installed_modules}")
+endif()
+foreach(path IN LISTS installed_modules)
+    if(path MATCHES "/(compat|codec|rest)/")
+        message(FATAL_ERROR "Private module installed: ${path}")
+    endif()
+endforeach()
 file(COPY "${ROOT}/tests/consumers/CMakeLists.txt"
           "${ROOT}/tests/consumers/header_peer.cpp"
           "${ROOT}/tests/consumers/mixed.cpp"

@@ -32,3 +32,13 @@ The previous C++23 green CI remains historical evidence only; the C++26
 annotation probe passed at 33ada9e but its reflection test did not compile
 because optional comparisons lacked direct standard-library includes.
 No prior successful C++26 product gate is assumed.
+
+## Source and CMake hygiene migration (pending)
+
+Previous accepted authority: 6ba6dd966ea0a8f4032a5cf48766ccb03419c0de.
+Approved target: 18a1ad26374e67b23c104d8b88c95273bbc86c03 (three forward
+commits, no divergence). Scope adds MOD-019–030, BLD-021–023, SYN-024–032,
+API-001–002 and VER-020; retain prior selectors and exceptions. Upstream
+commit is unsigned; authenticated owner repository and ancestry establish the
+pin, not a signature. Prior accepted evidence is retained at 646dc00.
+No policy lock promotion until applicable checks are reviewed.

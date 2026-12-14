@@ -91,3 +91,6 @@ Do not log keys, request URLs, or raw response bodies. Sending messages can incu
 [REST API contracts](docs/API.md) · [Engineering decisions](docs/ENGINEERING.md) · [Roadmap](docs/ROADMAP.md) · [Execution state](docs/EXECUTION_STATE.md)
 
 MIT license. This branch is a migration candidate, not a published release.
+
+The repository's source organization is described in [engineering](docs/ENGINEERING.md).
+The installed public headers are independently textual, not import-only wrappers.

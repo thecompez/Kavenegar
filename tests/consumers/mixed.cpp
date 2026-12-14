@@ -1,3 +1,13 @@
+/**
+ * @file tests/consumers/mixed.cpp
+ * @brief Installed mixed-translation-unit behavior and ownership test.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 #include <stdexcept>
 
 import kavenegar.sdk;

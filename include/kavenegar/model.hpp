@@ -36,9 +36,9 @@ enum class ErrorKind {
 struct Error {
     /** @brief Recoverable failure category. */
     ErrorKind kind{};
-    /** @brief Curl, HTTP, or service code according to category. */
+    /** @brief Category-specific curl, HTTP, or service status; zero for local validation. */
     long code{};
-    /** @brief Diagnostic or message body; may contain private data. */
+    /** @brief Human-readable error diagnostic; may contain private data. */
     std::string message;
     /** @brief Owned response bytes; redact before logging. */
     std::string responseBody;
@@ -56,13 +56,13 @@ using JsonType = kavenegar::json::Type;
  * The entries and metadata can be objects, arrays, or null.
  */
 struct Response {
-    /** @brief HTTP or delivery status according to the enclosing record. */
+    /** @brief HTTP response status, 200 for validated success. */
     long status{};
     /** @brief Owned response bytes; may contain private data. */
     std::string body;
-    /** @brief Service status when the envelope is available. */
+    /** @brief Kavenegar return.status, 200 for validated success. */
     int apiStatus{};
-    /** @brief Diagnostic or message body; may contain private data. */
+    /** @brief Service return.message; may contain private data. */
     std::string message;
     /** @brief Parsed service result, or JSON null. */
     JsonValue entries;
@@ -196,7 +196,7 @@ struct SendOptions {
     std::optional<std::string> tag;
     /** @brief Service delivery policy. */
     std::optional<std::string> policy;
-    /** @brief Service-specific type code or string. */
+    /** @brief Numeric service delivery type; absent omits the field. */
     std::optional<int> type;
     /** @brief Optional message-visibility flag. */
     std::optional<bool> hide;
@@ -208,9 +208,9 @@ struct SendOptions {
 struct Sms {
     /** @brief Recipient number, represented as text. */
     std::string receptor;
-    /** @brief Sender line, absent means unspecified when optional. */
+    /** @brief Required sender line for this batch item. */
     std::string sender;
-    /** @brief Diagnostic or message body; may contain private data. */
+    /** @brief Nonempty UTF-8 SMS body; may contain private data. */
     std::string message;
 };
 
@@ -242,7 +242,7 @@ struct VerifyOptions {
     std::optional<std::string> token10;
     /** @brief Optional extended verification token 20. */
     std::optional<std::string> token20;
-    /** @brief Service-specific type code or string. */
+    /** @brief Verification delivery channel, e.g. sms; absent uses service default. */
     std::optional<std::string> type;
     /** @brief Application-defined message tag. */
     std::optional<std::string> tag;
@@ -250,11 +250,11 @@ struct VerifyOptions {
 
 /** Common message record; fields absent from status-only or inbound records are optional. */
 struct Message {
-    /** @brief Positive service-generated 64-bit ID. */
+    /** @brief Positive service-generated 64-bit ID; default zero is not a valid decoded ID. */
     [[=schema::WireName{"messageid"}]] std::int64_t messageId{};
     /** @brief Message text when returned by the service. */
     [[=schema::WireName{"message"}]] std::optional<std::string> text;
-    /** @brief HTTP or delivery status according to the enclosing record. */
+    /** @brief Service delivery status code, absent if not returned. */
     std::optional<std::int64_t> status;
     /** @brief Service delivery status description. */
     [[=schema::WireName{"statustext"}]] std::optional<std::string> statusText;
@@ -274,7 +274,7 @@ struct Account {
     [[=schema::WireName{"remaincredit"}]] std::int64_t remainingCredit{};
     /** @brief Account expiry as Unix seconds. */
     [[=schema::WireName{"expiredate"}]] std::int64_t expiryDate{};
-    /** @brief Service-specific type code or string. */
+    /** @brief Service-reported account type, such as master. */
     std::string type;
 };
 

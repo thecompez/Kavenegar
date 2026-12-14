@@ -31,13 +31,13 @@ enum class Type {
     Null,    ///< JSON null.
     Boolean, ///< JSON true or false.
     Integer, ///< Representable signed 64-bit integer.
-    Number,  ///< Finite non-integer number.
+    Number,  ///< Finite number represented as double.
     String,  ///< UTF-8 string.
     Array,   ///< Ordered values.
     Object   ///< Unique named members.
 };
 
-/** Immutable JSON value. Child views retain ownership of the complete parsed tree. */
+/** Immutable JSON value. Child values share ownership of the parsed tree; no input string is retained. */
 class Value final {
 public:
     /** Constructs JSON null. */
@@ -72,6 +72,7 @@ public:
     /**
      * @brief Returns an owned string without coercion.
      * @return Owned string or no value if not a string.
+     * @throws std::bad_alloc If the string copy cannot be allocated.
      */
     [[nodiscard]] auto asString() const -> std::optional<std::string>;
 
@@ -122,6 +123,7 @@ private:
  * @brief Encodes a JSON string literal. Returns no value for invalid UTF-8.
  * @param text Borrowed UTF-8 bytes.
  * @return Owned JSON string literal or no value for invalid UTF-8.
+ * @throws std::bad_alloc If allocation fails.
  */
 [[nodiscard]] auto quote(std::string_view text) -> std::optional<std::string>;
 

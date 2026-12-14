@@ -65,3 +65,15 @@ Mission state: selected migration acceptance complete (LIB-01–03).
 Next action: no remaining eligible work in this scope. Do not merge/tag/release
 without explicit authorization. Unsupported configurations and unrelated product
 work remain outside the qualified scope. No policy exception is approved.
+
+## Active HIGH mission: source and build hygiene
+
+Base 646dc00ca6f7fe30bda24e3a3a8aa2e5432d5201; previous CI 49366990495
+succeeded. Authority target 18a1ad26374e67b23c104d8b88c95273bbc86c03.
+Keep C++26, qualified public attachment, internal named-module ownership and
+existing API. Legal notice is sourced from the repository LICENSE (MIT,
+Copyright (c) 2019 Kambiz Asadzadeh); no invented authors or current-year claim.
+Current task HYG-01–03: candidate implemented. Next: inspect V4 producer,
+relocated consumer, CMake codemodel, Doxygen and formatting results; correct
+causal failures, then promote pending lock. IDE rendering and alternative
+compiler/platform/package-manager combinations remain not qualified.
