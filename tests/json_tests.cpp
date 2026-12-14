@@ -16,11 +16,7 @@
 #include <string>
 #include <string_view>
 
-#if defined(KAVENEGAR_TEST_HEADERS)
-#include <kavenegar/client.hpp>
-#else
 import kavenegar.sdk;
-#endif
 
 namespace {
 

@@ -3,7 +3,7 @@
 Native-module synchronous SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
 The only direct external library is libcurl for HTTPS/TLS. JSON parsing, encoding, DTO
 mapping and compile-time route validation are implemented in standard C++.
-Native C++26 static reflection and P3394 annotations are mandatory. Public declarations are owned by named modules. Optional headers only import those modules; no older-language or module-free fallback.
+Native C++26 static reflection and P3394 annotations are mandatory. Public declarations are owned by named modules. No unqualified header wrappers or older-language/module-free fallback.
 
 ## Build
 
@@ -18,8 +18,7 @@ ctest --test-dir out/debug --output-on-failure --no-tests=error
 ```
 
 Source integration: `add_subdirectory(Kavenegar)`, link `Kavenegar::Sdk`, and
-`import kavenegar.sdk;`. Or link `Kavenegar::Headers` and
-`#include <kavenegar/client.hpp>` with consumer module scanning enabled.
+`import kavenegar.sdk;`.
 
 Installed static package (2.0.0 native-ownership candidate; verification tracked in the roadmap):
 
@@ -28,9 +27,8 @@ cmake --install out/debug --prefix /path/to/sdk
 ```
 
 ```cmake
-find_package(Kavenegar 2.0.0 EXACT CONFIG REQUIRED COMPONENTS Headers)
-target_link_libraries(my_app PRIVATE Kavenegar::Headers)
-# For named imports, request COMPONENTS Modules and link Kavenegar::Sdk instead.
+find_package(Kavenegar 2.0.0 EXACT CONFIG REQUIRED COMPONENTS Modules)
+target_link_libraries(my_app PRIVATE Kavenegar::Sdk)
 ```
 
 Use the producer's compiler version, architecture, libstdc++ ABI and compatible
@@ -93,4 +91,4 @@ Do not log keys, request URLs, or raw response bodies. Sending messages can incu
 MIT license. This branch is a migration candidate, not a published release.
 
 The repository's source organization is described in [engineering](docs/ENGINEERING.md).
-The installed public headers are import-only wrappers. This is an intentionally incompatible ABI candidate; rebuild all consumers, do not mix old and new binaries. The previously qualified textual interface remains on modernize/cpp26-sdk.
+The candidate is module-only. GCC 16.2/CMake 4.4 failed to discover imports inside headers in a relocated consumer; the prior independently textual package remains on modernize/cpp26-sdk. Rebuild all consumers and do not mix binaries.

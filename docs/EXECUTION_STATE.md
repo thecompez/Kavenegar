@@ -151,3 +151,5 @@ Separate branch modernize/native-cpp26-sdk; prior qualified branch retained.
 Native module ownership, import-only header convenience, C++26 and libcurl only.
 No independent textual support on this candidate. Current state: implemented,
 verification pending. Next action: inspect exact CI and correct causal failures.
+
+First native candidate 68bf233 / CI 49383633171: GCC 16.2 Debug and Release full builds and five producer tests each passed; layout passed. Independent relocated header consumers failed with unknown compiled module interface. The optional import-only mode is therefore removed (not qualified). The old branch retains textual headers. Re-run native imports and cross-TU identity plus explicit Headers rejection, Doxygen and source layout. Do not claim header support.

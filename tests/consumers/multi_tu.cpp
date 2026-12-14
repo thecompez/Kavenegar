@@ -1,6 +1,6 @@
 /**
- * @file tests/consumers/mixed.cpp
- * @brief Installed mixed-translation-unit behavior and ownership test.
+ * @file tests/consumers/multi_tu.cpp
+ * @brief Installed multi-translation-unit behavior and ownership test.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License
  * MIT (see LICENSE in the repository root).
@@ -12,7 +12,7 @@
 
 import kavenegar.sdk;
 
-auto headerRoundTrip(const kavenegar::sdk::Client& client) -> kavenegar::sdk::Result;
+auto moduleRoundTrip(const kavenegar::sdk::Client& client) -> kavenegar::sdk::Result;
 
 int main()
 {
@@ -22,7 +22,7 @@ int main()
                 200,
                 R"({"return":{"status":200,"message":"ok"},"entries":{"remaincredit":1,"expiredate":2,"type":"master"}})"};
         }};
-    const auto result = headerRoundTrip(client);
+    const auto result = moduleRoundTrip(client);
     if (!result) {
         throw std::runtime_error{"Mixed consumer call failed"};
     }

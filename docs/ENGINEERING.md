@@ -86,3 +86,5 @@ with an interface-only convenience target, and installs the public module closur
 The existing reflection annotations, route materialization and parser behavior
 are retained. Independent requalification is required; do not inherit prior ABI
 or consumer-mode claims. The prior accepted branch remains unchanged.
+
+The first native candidate passed producer Debug/Release and layout but failed relocated import-only header dependency discovery (CI 49383633171). Remove those wrappers and select the module-only distribution mode; the prior independently textual branch remains available. Requalify the native package and Doxygen.
