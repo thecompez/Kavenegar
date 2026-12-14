@@ -350,7 +350,7 @@ private:
 
 }
 
-Value::Value(std::shared_ptr<const Node> node) : m_node{std::move(node)}
+Value::Value(std::shared_ptr<const Node> node) : m_node(std::move(node))
 {
 }
 

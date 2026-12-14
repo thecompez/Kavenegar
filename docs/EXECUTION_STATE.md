@@ -77,3 +77,16 @@ Current task HYG-01–03: candidate implemented. Next: inspect V4 producer,
 relocated consumer, CMake codemodel, Doxygen and formatting results; correct
 causal failures, then promote pending lock. IDE rendering and alternative
 compiler/platform/package-manager combinations remain not qualified.
+
+Observed hygiene evidence:
+- 1e3bfa2 / run 49381112663: both GCC Debug/Release jobs passed, including
+  codemodel, 46 CTest cases, six expected-failure package checks, and Doxygen.
+  The formatter job stopped before formatting because of container Git ownership.
+- aa20db5 / run 49381459554: both producer/package jobs passed. Ubuntu
+  clang-format 18.1.3 and the pinned source audit self-test ran; formatting
+  and independent-declaration spacing findings were recorded and corrected.
+- c0a3cbf / run 49382042139: formatter and git diff --check passed, with one
+  residual source-audit diagnostic at the JSON Value constructor. Its lexical
+  scanner interpreted the braced shared_ptr member initializer as a completed
+  declaration. Equivalent direct initialization preserves the move construction
+  and avoids the false positive. Verify the next exact revision before lock promotion.
