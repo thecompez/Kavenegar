@@ -9,7 +9,11 @@ Required acceptance: V3/V4, including clean Debug/Release and relocated consumer
 builds. The prior run 49363210542 passed the annotation probe but failed compiling
 reflection_tests.cpp. Historical evidence is retained, not accepted for this revision.
 
-Current state: implementation candidate; no new CI result yet. Next action:
-inspect the first causal CI failure, correct it within HIGH retry limits, rerun
-affected gates, then promote the pending authority lock only after verification.
+Observed candidate d8e778cf18541d577ef40d80e8787957837b8ea3, run 49365663620:
+GCC 16.2.0 Debug/Release configure and full build passed; SDK, REST, JSON and
+reflection suites passed (4/5 tests, architecture script failed). The script
+incorrectly matched an escaped semicolon in CMake list representation.
+First causal retry: parse the list element and capture the module name directly.
+Next action: verify the corrected architecture gate, relocated package consumers
+and Doxygen. Promote the pending lock only after applicable verification.
 Do not merge or release unverified work. No real API key or live service calls.
