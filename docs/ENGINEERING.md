@@ -1,7 +1,8 @@
 # Architecture and verification
 
 Reference: [AI for Modern C++](https://github.com/thecompez/ai-for-modern-cpp),
-revision `823bfd49e0f720629611b443ee8d555a21a0357a`. This change follows module-first
+previous revision `823bfd49e0f720629611b443ee8d555a21a0357a`; migration target
+`6ba6dd966ea0a8f4032a5cf48766ccb03419c0de`. See [policy migration](POLICY_MIGRATION.md). This change follows module-first
 declaration ownership (MOD-001–014), explicit recoverable errors (ERR-001),
 resource lifetime (RES-001), target-local CMake (BLD-001–004), and native reflection
 for actual metadata duplication (MDL-008). Full policy and formatting audit remains unverified.
@@ -15,8 +16,11 @@ for actual metadata duplication (MDL-008). Full policy and formatting audit rema
 - `kavenegar.codec` owns the service envelope and typed record mapping, including request options.
 - `kavenegar.sdk` owns client orchestration; consumers import the facade.
 
-REST and codec modules are private CMake module file sets. Public types remain accessible through
-the facade, with no textual header fallback. Standard headers remain in global module fragments.
+REST and codec remain private CMake named-module file sets. Global-module public declarations
+live exclusively in the intentional installed headers; the four public modules re-export those
+entities. Public definitions attach to the global module in ordinary implementation TUs.
+The compatibility boundary is an explicit consumer mode, not an internal header fallback.
+See [consumer compatibility](COMPATIBILITY.md) for attachment and ABI decisions.
 
 ## Reflection decision
 

@@ -3,7 +3,7 @@
 Module-first synchronous SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
 The only direct external library is libcurl for HTTPS/TLS. JSON parsing, encoding, DTO
 mapping and compile-time route validation are implemented in standard C++.
-Native C++26 static reflection and P3394 annotations are mandatory; no legacy headers, fake reflection or C++23 fallback.
+Native C++26 static reflection and P3394 annotations are mandatory. Public headers and named module facades share one declaration owner; no older-language fallback.
 
 ## Build
 
@@ -18,7 +18,24 @@ ctest --test-dir out/debug --output-on-failure --no-tests=error
 ```
 
 Source integration: `add_subdirectory(Kavenegar)`, link `Kavenegar::Sdk`, and
-`import kavenegar.sdk;`. Compiler-specific BMI distribution is not provided.
+`import kavenegar.sdk;`. Or link `Kavenegar::Headers` and
+`#include <kavenegar/client.hpp>` without consumer module scanning.
+
+Installed static package (candidate; qualification tracked in the roadmap):
+
+```sh
+cmake --install out/debug --prefix /path/to/sdk
+```
+
+```cmake
+find_package(Kavenegar 1.0.0 EXACT CONFIG REQUIRED COMPONENTS Headers)
+target_link_libraries(my_app PRIVATE Kavenegar::Headers)
+# For named imports, request COMPONENTS Modules and link Kavenegar::Sdk instead.
+```
+
+Use the producer's compiler version, architecture, libstdc++ ABI and compatible
+build flags. Module interface sources and CMake metadata are installed, not portable
+BMIs. See [consumer compatibility](docs/COMPATIBILITY.md) for limitations.
 
 ```cpp
 #include <cstdlib>
@@ -71,6 +88,6 @@ and module responsibility; public operation contracts describe lifetimes, errors
 
 Do not log keys, request URLs, or raw response bodies. Sending messages can incur charges.
 
-[REST API contracts](docs/API.md) · [Engineering decisions](docs/ENGINEERING.md)
+[REST API contracts](docs/API.md) · [Engineering decisions](docs/ENGINEERING.md) · [Roadmap](docs/ROADMAP.md) · [Execution state](docs/EXECUTION_STATE.md)
 
 MIT license. This branch is a migration candidate, not a published release.

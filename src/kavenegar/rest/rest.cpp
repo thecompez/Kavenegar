@@ -10,6 +10,8 @@
 
 module;
 
+#include <kavenegar/transport.hpp>
+
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -25,10 +27,6 @@ module;
 #include <utility>
 
 module kavenegar.rest;
-
-import kavenegar.json;
-import kavenegar.model;
-import kavenegar.transport;
 
 namespace kavenegar::rest {
 

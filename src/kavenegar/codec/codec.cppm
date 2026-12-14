@@ -10,6 +10,8 @@
 
 module;
 
+#include <kavenegar/transport.hpp>
+
 #include <expected>
 #include <vector>
 
@@ -18,9 +20,6 @@ module;
  * @brief Internal typed mapping and service response validation contracts.
  */
 export module kavenegar.codec;
-
-import kavenegar.model;
-import kavenegar.transport;
 
 export namespace kavenegar::codec {
 

@@ -30,6 +30,8 @@ jobs:
         run: cmake --build out/ci --parallel 2
       - name: Offline tests
         run: ctest --test-dir out/ci --output-on-failure --no-tests=error
+      - name: Independent relocated package consumers
+        run: cmake -DROOT="$PWD" -DBUILD="$PWD/out/ci" -DCOMPILER=/usr/bin/g++-16 -DCONFIG=${{ matrix.build-type }} -P tests/consumers/verify.cmake
       - name: Generate public API documentation
         if: matrix.build-type == 'Release'
         run: cmake --build out/ci --target kavenegar_docs

@@ -4,22 +4,24 @@ project(Kavenegar VERSION 1.0.0 LANGUAGES CXX)
 include(cmake/RequireReflection.cmake)
 find_package(CURL 7.85 REQUIRED)
 
-add_library(kavenegar STATIC)
-add_library(Kavenegar::Sdk ALIAS kavenegar)
-target_compile_features(kavenegar PUBLIC cxx_std_26)
-target_compile_options(kavenegar PUBLIC -freflection)
-set_target_properties(kavenegar PROPERTIES
-    CXX_STANDARD 26
-    CXX_STANDARD_REQUIRED ON
-    CXX_EXTENSIONS OFF
-    CXX_SCAN_FOR_MODULES ON
-)
-target_sources(kavenegar
-    PUBLIC FILE_SET CXX_MODULES FILES
-        src/kavenegar/json/json.cppm
-        src/kavenegar/model/model.cppm
-        src/kavenegar/transport/transport.cppm
-        src/kavenegar/sdk/sdk.cppm
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+# One static implementation archive; headers are its only public declaration owner.
+add_library(kavenegar_core STATIC)
+add_library(Kavenegar::Headers ALIAS kavenegar_core)
+set_target_properties(kavenegar_core PROPERTIES
+    EXPORT_NAME Headers
+    CXX_STANDARD 26 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF
+    CXX_SCAN_FOR_MODULES ON)
+target_compile_features(kavenegar_core PUBLIC cxx_std_26)
+target_compile_options(kavenegar_core PUBLIC -freflection)
+target_sources(kavenegar_core
+    PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
+        include/kavenegar/client.hpp
+        include/kavenegar/model.hpp
+        include/kavenegar/json.hpp
+        include/kavenegar/transport.hpp
     PRIVATE FILE_SET internal_modules TYPE CXX_MODULES FILES
         src/kavenegar/codec/codec.cppm
         src/kavenegar/rest/rest.cppm
@@ -28,18 +30,65 @@ target_sources(kavenegar
         src/kavenegar/transport/curl_transport.cpp
         src/kavenegar/codec/codec.cpp
         src/kavenegar/rest/rest.cpp
-        src/kavenegar/sdk/sdk.cpp
-)
-target_link_libraries(kavenegar PRIVATE CURL::libcurl)
+        src/kavenegar/sdk/sdk.cpp)
+target_include_directories(kavenegar_core PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+target_link_libraries(kavenegar_core PRIVATE CURL::libcurl)
+
+# Preserve the existing module-facing target. It re-exports, never implements,
+# the public entities; consumers build compatible BMIs from installed sources.
+add_library(kavenegar STATIC)
+add_library(Kavenegar::Sdk ALIAS kavenegar)
+set_target_properties(kavenegar PROPERTIES
+    EXPORT_NAME Sdk
+    CXX_STANDARD 26 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF
+    CXX_SCAN_FOR_MODULES ON)
+target_compile_features(kavenegar PUBLIC cxx_std_26)
+target_compile_options(kavenegar PUBLIC -freflection)
+target_link_libraries(kavenegar PUBLIC Kavenegar::Headers)
+target_include_directories(kavenegar PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+target_sources(kavenegar PUBLIC FILE_SET CXX_MODULES FILES
+    src/kavenegar/json/json.cppm
+    src/kavenegar/model/model.cppm
+    src/kavenegar/transport/transport.cppm
+    src/kavenegar/sdk/sdk.cppm)
+
+set(KAVENEGAR_PACKAGE_PKGCONFIG OFF)
 if(UNIX)
     find_package(PkgConfig QUIET)
     if(PkgConfig_FOUND)
         pkg_check_modules(CURL_LINK QUIET IMPORTED_TARGET libcurl)
         if(TARGET PkgConfig::CURL_LINK)
-            target_link_libraries(kavenegar PRIVATE PkgConfig::CURL_LINK)
+            target_link_libraries(kavenegar_core PRIVATE PkgConfig::CURL_LINK)
+            set(KAVENEGAR_PACKAGE_PKGCONFIG ON)
         endif()
     endif()
 endif()
+
+set(package_directory "${CMAKE_INSTALL_LIBDIR}/cmake/Kavenegar")
+install(TARGETS kavenegar_core EXPORT KavenegarHeaderTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    FILE_SET HEADERS DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(TARGETS kavenegar EXPORT KavenegarModuleTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    FILE_SET CXX_MODULES DESTINATION "${CMAKE_INSTALL_DATADIR}/kavenegar/modules")
+install(EXPORT KavenegarHeaderTargets
+    NAMESPACE Kavenegar:: DESTINATION "${package_directory}")
+install(EXPORT KavenegarModuleTargets
+    NAMESPACE Kavenegar:: DESTINATION "${package_directory}"
+    CXX_MODULES_DIRECTORY modules)
+configure_package_config_file(cmake/KavenegarConfig.cmake.in
+    "${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfig.cmake"
+    INSTALL_DESTINATION "${package_directory}")
+write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfigVersion.cmake"
+    VERSION "${PROJECT_VERSION}" COMPATIBILITY ExactVersion)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfigVersion.cmake"
+    DESTINATION "${package_directory}")
+install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/Kavenegar")
 
 option(KAVENEGAR_BUILD_DOCS "Generate API documentation with Doxygen" OFF)
 if(KAVENEGAR_BUILD_DOCS)

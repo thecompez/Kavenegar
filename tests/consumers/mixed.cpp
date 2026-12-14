@@ -1,0 +1,22 @@
+#include <stdexcept>
+
+import kavenegar.sdk;
+
+auto headerRoundTrip(const kavenegar::sdk::Client& client) -> kavenegar::sdk::Result;
+
+int main()
+{
+    const kavenegar::sdk::Client client{"TEST_KEY",
+        [](const kavenegar::sdk::Request&) -> kavenegar::sdk::TransportResult {
+            return kavenegar::sdk::HttpResponse{200,
+                R"({"return":{"status":200,"message":"ok"},"entries":{"remaincredit":1,"expiredate":2,"type":"master"}})"};
+        }};
+    const auto result = headerRoundTrip(client);
+    if (!result) {
+        throw std::runtime_error{"Mixed consumer call failed"};
+    }
+    const auto account = kavenegar::sdk::decodeAccount(*result);
+    if (!account || account->remainingCredit != 1) {
+        throw std::runtime_error{"Mixed consumer ownership or value mismatch"};
+    }
+}

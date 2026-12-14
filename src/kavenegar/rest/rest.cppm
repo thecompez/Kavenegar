@@ -10,6 +10,8 @@
 
 module;
 
+#include <kavenegar/transport.hpp>
+
 #include <expected>
 #include <optional>
 #include <string_view>
@@ -19,9 +21,6 @@ module;
  * @brief Internal route preparation and multipart request contracts.
  */
 export module kavenegar.rest;
-
-import kavenegar.model;
-import kavenegar.transport;
 
 export namespace kavenegar::rest {
 

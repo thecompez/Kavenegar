@@ -8,7 +8,7 @@
 
 // SPDX-License-Identifier: MIT
 
-module;
+#include <kavenegar/transport.hpp>
 
 #include <cstddef>
 #include <expected>
@@ -22,8 +22,6 @@ module;
 #include <string>
 #include <utility>
 #include <curl/curl.h>
-
-module kavenegar.transport;
 
 namespace kavenegar::transport {
 

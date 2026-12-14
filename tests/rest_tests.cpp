@@ -23,7 +23,11 @@
 #include <utility>
 #include <vector>
 
+#if defined(KAVENEGAR_TEST_HEADERS)
+#include <kavenegar/client.hpp>
+#else
 import kavenegar.sdk;
+#endif
 
 namespace {
 

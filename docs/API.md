@@ -1,5 +1,8 @@
 # REST API contracts
 
+All public operations use one implementation and the same canonical declarations through
+`#include <kavenegar/client.hpp>` or `import kavenegar.sdk;`. See [consumer compatibility](COMPATIBILITY.md).
+
 ## Endpoint map
 
 All 31 non-upload JSON routes and the multipart media upload documented in the main

@@ -1,0 +1,51 @@
+cmake_minimum_required(VERSION 4.4)
+foreach(var IN ITEMS ROOT BUILD COMPILER CONFIG)
+    if(NOT DEFINED ${var})
+        message(FATAL_ERROR "Missing ${var}")
+    endif()
+endforeach()
+
+function(run)
+    execute_process(COMMAND ${ARGV} RESULT_VARIABLE result COMMAND_ECHO STDOUT)
+    if(NOT result EQUAL 0)
+        message(FATAL_ERROR "Independent consumer command failed (${result}): ${ARGV}")
+    endif()
+endfunction()
+
+# No build-tree exports, in-tree headers, or build-tree BMIs are consumed.
+set(work "${BUILD}/package-consumers")
+file(REMOVE_RECURSE "${work}")
+file(MAKE_DIRECTORY "${work}/source")
+run("${CMAKE_COMMAND}" --install "${BUILD}" --prefix "${work}/original" --config "${CONFIG}")
+file(RENAME "${work}/original" "${work}/relocated")
+if(EXISTS "${work}/original")
+    message(FATAL_ERROR "Installation was not relocated")
+endif()
+file(COPY "${ROOT}/tests/consumers/CMakeLists.txt"
+          "${ROOT}/tests/consumers/header_peer.cpp"
+          "${ROOT}/tests/consumers/mixed.cpp"
+          "${ROOT}/tests/consumers/mixed_order.cpp"
+          "${ROOT}/tests/sdk_tests.cpp"
+          "${ROOT}/tests/rest_tests.cpp"
+          "${ROOT}/tests/json_tests.cpp"
+          "${ROOT}/tests/reflection_tests.cpp"
+     DESTINATION "${work}/source")
+foreach(mode IN ITEMS headers modules mixed)
+    run("${CMAKE_COMMAND}" -S "${work}/source" -B "${work}/${mode}" -G Ninja
+        "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}"
+        "-DCMAKE_PREFIX_PATH=${work}/relocated" "-DMODE=${mode}"
+        -DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF -DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF)
+    run("${CMAKE_COMMAND}" --build "${work}/${mode}" --parallel 2)
+    run("${CMAKE_CTEST_COMMAND}" --test-dir "${work}/${mode}" --output-on-failure --no-tests=error)
+endforeach()
+# Negative package discovery: a non-advertised exact version must be rejected.
+file(MAKE_DIRECTORY "${work}/negative")
+file(WRITE "${work}/negative/CMakeLists.txt"
+    "cmake_minimum_required(VERSION 4.4)\nproject(Negative LANGUAGES CXX)\nfind_package(Kavenegar 99.0.0 EXACT CONFIG REQUIRED)\n")
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${work}/negative" -B "${work}/negative-build"
+    -G Ninja "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_PREFIX_PATH=${work}/relocated"
+    RESULT_VARIABLE rejected OUTPUT_VARIABLE output ERROR_VARIABLE errors)
+if(rejected EQUAL 0 OR NOT errors MATCHES "99\\.0\\.0")
+    message(FATAL_ERROR "Unsupported package version was not rejected with a useful diagnostic")
+endif()
+message(STATUS "Relocated installed-package consumers and negative version check passed")
