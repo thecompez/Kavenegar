@@ -1,1 +1,2 @@
-#include "include/kavenegar.hpp"
+#pragma once
+#include "modern/compat/kavenegar.hpp"

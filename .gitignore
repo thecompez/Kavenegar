@@ -7,9 +7,13 @@
 *.o
 *.obj
 
-# Precompiled Headers
+# Precompiled Headers and C++ module artifacts
 *.gch
 *.pch
+*.gcm
+*.pcm
+*.ifc
+gcm.cache/
 
 # Compiled Dynamic libraries
 *.so
@@ -30,3 +34,14 @@
 *.exe
 *.out
 *.app
+
+# Local build and IDE artifacts
+/build/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+CMakeLists.txt.user
+.DS_Store
+.env
+.env.*
+!.env.example

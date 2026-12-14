@@ -1,63 +1,61 @@
-## Kavenegar API Client Written In Modern C++
+# Kavenegar C++ SDK
 
-[![Total alerts](https://img.shields.io/lgtm/alerts/g/Kambiz-Asadzadeh/Kavenegar.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/Kambiz-Asadzadeh/Kavenegar/alerts/)
-[![Language grade: C/C++](https://img.shields.io/lgtm/grade/cpp/g/Kambiz-Asadzadeh/Kavenegar.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/Kambiz-Asadzadeh/Kavenegar/context:cpp)
-![Language iso: C++](https://img.shields.io/badge/C%2B%2B-17-blue)
-![Version](https://img.shields.io/badge/Version-0.6-lightgrey)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20iOS%20%7C%20Android%20%7C%20Web-lightgrey)
-![Dependencies](https://img.shields.io/badge/dependencies-Curl%20%7C%20RapidJson-yellow)
+A synchronous, module-first C++23 client for the [Kavenegar REST API](https://kavenegar.com/rest.html).
+The SDK uses libcurl for HTTPS and Boost.JSON for validated JSON responses. No Qt runtime is required.
 
-# <a href="http://kavenegar.com/rest.html">Kavenegar RESTful API Document</a>
-If you need to future information about API document Please visit RESTful Document
+## Build
 
-## Installation
-<p>
-First of all, You need to make an account on Kavenegar from <a href="https://panel.kavenegar.com/Client/Membership/Register">Here</a>
-</p>
-<p>
-After that you just need to pick API-KEY up from <a href="http://panel.kavenegar.com/Client/setting/index">My Account</a> section.
- 
-## Building
+Requirements: CMake 3.28+, Ninja with module scanning support, a compiler and standard library
+supporting C++23 named modules and `std::expected` (GCC 14.2 verified), libcurl 7.85+, and Boost
+1.75+ with the JSON headers. The project compiles Boost.JSON's documented source integration
+in one private translation unit; no vendor JSON types are exported.
 
-- You need CMake tool for building source code
-- Get Curl & RapidJson [Pay Attention: RapidJson is header only]
-- All source code is written with Pure STL 1z (C++17)
-- MSVC 2017, GCC7.x or Clang 7.x
-- Add KavenegarLib.dll [on Windows], KavenegarLib.dylib [on macOS] or KavenegarLib.so [on Linux] for your project as external library.
-- Import SDK common header ```#include <Kavenegar>```
+```sh
+cmake -S . -B out/debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build out/debug --parallel
+ctest --test-dir out/debug --output-on-failure --no-tests=error
+```
 
-## Usage Example
+For Debian trixie, install `g++`, `cmake`, `ninja-build`, `libcurl4-openssl-dev`,
+`libboost1.83-dev` and `pkg-config`. For source integration, use `add_subdirectory(Kavenegar)`
+(or `add_subdirectory(modern)`) and link `Kavenegar::Modern`. This SDK uses source distribution;
+compiler-specific module BMI installation and binary packaging are not provided.
+
+## Modern API
+
 ```cpp
-#include <iostream>
-#include <Kavenegar>
+#include <cstdlib>
+#include <string>
+import kavenegar.sdk;
 
 int main()
 {
-
-  //! Your Api Key
-  std::string apiKey {"Your Api-Key"};
-  
-  //! Kavenegar Default Sender Number 
-  std::string senderLine {"10004346"};
-  
-  //! Http/Https Request method GET/POST type [default is Get method]
-  Kavenegar::Method MethodType { Kavenegar::Method::GET }; 
-  Kavenegar::KavenegarApi api(MethodType ,"10004346",apiKey);
-  
-  //ToDo.. try catch exception handling.
-  api.send("09140000000","Hi!");
-  std::cout << "Result : " << api.getResult(); //JSon Output
-    
-  return 0;
+    const auto* key = std::getenv("KAVENEGAR_API_KEY");
+    if (!key) {
+        return 1;
+    }
+    const kavenegar::sdk::Client client{key};
+    const auto result = client.accountInfo();
+    if (!result) {
+        return 2;
+    }
+    const auto account = kavenegar::sdk::decodeAccount(*result);
+    return account ? 0 : 3;
 }
-
 ```
 
-## Contribution
-Bug fixes, docs, and enhancements welcome! Please let me know kambiz.ceo@gmail.com
+To send a real, potentially billable SMS or OTP, use `client.send(receptor, message)` or
+`client.verify(receptor, token, templateName)`. Keep keys outside the source tree.
 
-## **ToDo**
- * New features
- * Exception handling
- * Post method development
- * Etc...
+See [SDK API, request contracts, migration notes and verification](modern/README.md).
+
+## Compatibility
+
+Link `KavenegarLib` (alias `Kavenegar::Legacy`) and include `<Kavenegar>` for the documented
+0.6 `KavenegarApi` constructor, `send`, `apiKey` and `getResult` workflow. The adapter uses the
+modern transport and keeps per-instance response state. It is source compatibility, not ABI
+compatibility. Internal historical `Api`, `ApiException`, and `WebService::NetworkRequest`
+are no longer supported library targets. Old source files and generated build artifacts are
+retained in the repository for historical reference, but are not compiled by the current CMake.
+
+Licensed under MIT; see [LICENSE](LICENSE).
