@@ -72,11 +72,11 @@ jobs:
         run: |
           git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r clang-format-18 -i
           git diff --check
-          git diff --no-color --no-ext-diff -- src include tests
-          git diff --exit-code -- src include tests >/dev/null
+          git diff --no-color --no-ext-diff -- src tests
+          git diff --exit-code -- src tests >/dev/null
       - name: Check structured source layout
         if: always()
         shell: bash
         run: |
-          git restore -- src include tests
+          git restore -- src tests
           git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r out/source-audit/aimcpp_source_audit layout

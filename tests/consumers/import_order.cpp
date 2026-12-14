@@ -9,6 +9,7 @@
 // SPDX-License-Identifier: MIT
 
 #include <concepts>
+
 import kavenegar.model;
 import kavenegar.transport;
 
