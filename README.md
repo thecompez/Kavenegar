@@ -1,14 +1,15 @@
 # Kavenegar C++ SDK
 
-A synchronous, module-first C++23 client for the [Kavenegar REST API](https://kavenegar.com/rest.html).
-The SDK uses libcurl for HTTPS and Boost.JSON for validated JSON responses. No Qt runtime is required.
+Module-first synchronous C++ SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
+The SDK uses only standard C++ for request construction, JSON and data modeling. Its sole direct
+external library dependency is libcurl, for HTTPS/TLS. There is no bundled vendor code, legacy
+header API, RapidJSON or Boost. This is a breaking source migration; existing users must adopt the module API.
 
 ## Build
 
-Requirements: CMake 3.28+, Ninja with module scanning support, a compiler and standard library
-supporting C++23 named modules and `std::expected` (GCC 14.2 verified), libcurl 7.85+, and Boost
-1.75+ with the JSON headers. The project compiles Boost.JSON's documented source integration
-in one private translation unit; no vendor JSON types are exported.
+CMake 3.30+, Ninja, a C++23 named-module-capable compiler and standard library with
+`std::expected`, and libcurl 7.85+ are required. The verified compiler is GCC 14.2.
+On Debian trixie, install `g++`, `cmake`, `ninja-build`, `libcurl4-openssl-dev` and `pkg-config`.
 
 ```sh
 cmake -S . -B out/debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -16,16 +17,15 @@ cmake --build out/debug --parallel
 ctest --test-dir out/debug --output-on-failure --no-tests=error
 ```
 
-For Debian trixie, install `g++`, `cmake`, `ninja-build`, `libcurl4-openssl-dev`,
-`libboost1.83-dev` and `pkg-config`. For source integration, use `add_subdirectory(Kavenegar)`
-(or `add_subdirectory(modern)`) and link `Kavenegar::Modern`. This SDK uses source distribution;
-compiler-specific module BMI installation and binary packaging are not provided.
+For source integration, use `add_subdirectory(Kavenegar)` and link `Kavenegar::Sdk`.
+Binary installation and compiler-specific BMI distribution are not provided.
 
-## Modern API
+## Usage
 
 ```cpp
 #include <cstdlib>
 #include <string>
+
 import kavenegar.sdk;
 
 int main()
@@ -39,23 +39,21 @@ int main()
     if (!result) {
         return 2;
     }
-    const auto account = kavenegar::sdk::decodeAccount(*result);
-    return account ? 0 : 3;
+    return kavenegar::sdk::decodeAccount(*result) ? 0 : 3;
 }
 ```
 
-To send a real, potentially billable SMS or OTP, use `client.send(receptor, message)` or
-`client.verify(receptor, token, templateName)`. Keep keys outside the source tree.
+Use `client.send(receptor, message)` or `client.verify(receptor, token, templateName)` to
+send potentially billable messages. Never commit keys or log URLs, raw requests or responses.
 
-See [SDK API, request contracts, migration notes and verification](modern/README.md).
+## Architecture
 
-## Compatibility
+- `src/kavenegar/sdk.cppm`: public named module; request, response and JSON contracts.
+- `src/kavenegar/sdk.cpp`: REST route ownership, validation, encoding and DTO decoding.
+- `src/kavenegar/json.cpp`: bounded native JSON parser and string serialization.
+- `src/kavenegar/curl_transport.cpp`: isolated libcurl transport, RAII, TLS and timeouts.
+- `tests/`: independent offline contract, REST route and JSON regression tests.
 
-Link `KavenegarLib` (alias `Kavenegar::Legacy`) and include `<Kavenegar>` for the documented
-0.6 `KavenegarApi` constructor, `send`, `apiKey` and `getResult` workflow. The adapter uses the
-modern transport and keeps per-instance response state. It is source compatibility, not ABI
-compatibility. Internal historical `Api`, `ApiException`, and `WebService::NetworkRequest`
-are no longer supported library targets. Old source files and generated build artifacts are
-retained in the repository for historical reference, but are not compiled by the current CMake.
+[REST endpoints and contracts](docs/API.md) · [Engineering decisions](docs/ENGINEERING.md)
 
-Licensed under MIT; see [LICENSE](LICENSE).
+MIT license. The CMake version 1.0.0 is a candidate version, not a published release or tag.
