@@ -2,19 +2,22 @@
 
 Reference: [AI for Modern C++](https://github.com/thecompez/ai-for-modern-cpp),
 previous revision `823bfd49e0f720629611b443ee8d555a21a0357a`; accepted authority
-`6ba6dd966ea0a8f4032a5cf48766ccb03419c0de` (see the root policy lock). See [policy migration](POLICY_MIGRATION.md). This change follows module-first
+`18a1ad26374e67b23c104d8b88c95273bbc86c03` (see the root policy lock). See [policy migration](POLICY_MIGRATION.md). This change follows module-first
 declaration ownership (MOD-001–014), explicit recoverable errors (ERR-001),
 resource lifetime (RES-001), target-local CMake (BLD-001–004), and native reflection
-for actual metadata duplication (MDL-008). Full policy and formatting audit remains unverified.
+for actual metadata duplication (MDL-008). Full unrelated policy conformance is not asserted.
 
 ## Boundaries
 
-- `kavenegar.json` owns UTF-8 validation and immutable JSON values. No SDK or network dependency.
-- `kavenegar.model` owns passive domain records and error/result contracts.
-- `kavenegar.transport` owns HTTP exchange and libcurl. It returns raw HTTP data, not service success.
-- `kavenegar.rest` owns the endpoint catalog, request validation and wire encoding.
-- `kavenegar.codec` owns the service envelope and typed record mapping, including request options.
-- `kavenegar.sdk` owns client orchestration; consumers import the facade.
+- JSON, model, transport and client public contracts are owned by the canonical
+  global-module headers. Their named module facades re-export those same entities.
+- The ordinary JSON implementation owns UTF-8 validation and bounded immutable values.
+- The transport implementation owns the libcurl HTTP exchange, not service success.
+- `kavenegar.compat` is the private reachability bridge, not a declaration owner.
+- `kavenegar.rest` owns request preparation, route materialization and validation.
+- `kavenegar.codec` owns envelope validation and reflected record/option mapping.
+- The global-module Client implementation orchestrates REST, codec and transport;
+  the public `kavenegar.sdk` facade re-exports the client contract.
 
 REST and codec remain private CMake named-module file sets. Global-module public declarations
 live exclusively in the intentional installed headers; the four public modules re-export those
@@ -49,8 +52,8 @@ The library compatibility migration passed the full clean V4 matrix at revision
 Both Debug and Release passed configure, full build, five producer tests, eight header
 consumer tests, eight module consumer tests, two mixed consumer tests and three
 expected-failure package checks. Release Doxygen HTML/XML and the Client index check passed.
-Live service exchanges, Windows/macOS, parser fuzzing, packaging, specialized DTOs for all
-endpoint responses, and full policy conformance remain NOT VERIFIED.
+Live service exchanges, Windows/macOS, parser fuzzing, other package variants,
+specialized DTOs for all endpoint responses, and full policy conformance remain NOT VERIFIED.
 
 No secret credentials are used by tests. The Debian sid CI toolchain is moving, not an
 immutable reproducible toolchain lock. libcurl is the sole direct runtime library dependency.
@@ -63,3 +66,11 @@ compatibility bridge. The public header file set is explicit, and CMake source
 groups organize actual sources without changing generated BMI or synthetic
 targets. CURL::libcurl is the sole external dependency target. No JSON
 dependency implementation header is compiled. See [compatibility](COMPATIBILITY.md).
+
+The hygiene gate passed at e920f2b, [CI 49382222159](https://github.com/thecompez/Kavenegar/actions/runs/49382222159):
+clean Debug/Release, CMake codemodel, 46 SDK tests, six negative package checks,
+Doxygen 1.17.0 including representative public module and function entries,
+clang-format 18.1.3, native source-audit 1/1 self-test and 23-file layout gate.
+The existing MIT LICENSE notice was retained; no inferred legal ownership
+or year was introduced. Interactive IDE presentation and new compatibility
+variants remain NOT VERIFIED. See [execution evidence](EXECUTION_STATE.md).

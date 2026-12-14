@@ -90,3 +90,54 @@ Observed hygiene evidence:
   scanner interpreted the braced shared_ptr member initializer as a completed
   declaration. Equivalent direct initialization preserves the move construction
   and avoids the false positive. Verify the next exact revision before lock promotion.
+
+## Accepted source and CMake hygiene migration
+
+Verified executable-input revision: e920f2bba75c87d724ccbefe9f003154330b7bd6.
+[CI 49382222159](https://github.com/thecompez/Kavenegar/actions/runs/49382222159)
+completed successfully: Debug 151983673802, Release 151983674564 and source-layout
+151983674554. GCC 16.2.0, CMake 4.4.5, Linux x86-64, default libstdc++ C++11 ABI,
+libcurl 8.24.0 (system shared), Doxygen 1.17.0 with dot. Ubuntu clang-format 18.1.3.
+
+Producer commands, repeated in Debug and Release:
+
+```sh
+mkdir -p out/ci/.cmake/api/v1/query
+touch out/ci/.cmake/api/v1/query/codemodel-v2
+cmake -S . -B out/ci -G Ninja -DCMAKE_CXX_COMPILER=g++-16 -DCMAKE_BUILD_TYPE=<Debug-or-Release> -DKAVENEGAR_BUILD_DOCS=ON
+cmake -DROOT="$PWD" -DBUILD="$PWD/out/ci" -P tests/build_graph.cmake
+cmake --build out/ci --parallel 2
+ctest --test-dir out/ci --output-on-failure --no-tests=error
+cmake -DROOT="$PWD" -DBUILD="$PWD/out/ci" -DCOMPILER=/usr/bin/g++-16 -DCONFIG=<Debug-or-Release> -P tests/consumers/verify.cmake
+```
+
+Both configure, codemodel and full builds PASS. Per configuration: producer
+5/5, installed headers 8/8, modules 8/8, mixed 2/2, expected-failure package
+version/ABI/component checks 3/3; installed header/module counts 4/4 with no
+private bridge/codec/rest interface installed. Total 46/46 SDK CTest cases and
+six negative package checks. Release `cmake --build out/ci --target kavenegar_docs`
+passed with warnings fatal; HTML/XML nonempty and public Client, decodeAccount,
+send and kavenegar.sdk index entries checked.
+
+Source-layout runner checked out the exact authority SHA, configured and built
+`tools/source_audit` in `out/source-audit`; its CTest self-test passed 1/1.
+The runner executed `git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r clang-format-18 -i`,
+`git diff --check`, and `git diff --exit-code -- src include tests` with exit 0.
+It restored the committed source and ran the pinned `aimcpp_source_audit layout`
+against all 23 tracked C++ files; exit 0. Two constructor initializer forms were
+made equivalent direct initializations to address lexical false positives.
+The source declaration attachment and public API were preserved; source groups
+and actual codemodel were checked, not an interactive IDE display. No synthetic
+module target was modified.
+
+The active lock now pins 18a1ad26374e67b23c104d8b88c95273bbc86c03; schema shape and all 33 expanded rule IDs
+were validated against the fetched authority. Native policy CLI migration plan
+was not run locally; no complete local authority checkout or GCC 16 was available.
+The upstream pin is unsigned. No additional copyright dates or authors were
+inferred beyond the existing LICENSE notice; independent legal/release clearance
+is not claimed. No new policy exceptions. No performance speedup claimed.
+
+State: HYG-01–03 verified, prior LIB-01–03 evidence retained and requalified.
+Next action: no additional approved tracked package remains; stop at this
+mission boundary rather than invent features or expand compatibility promises.
+No merge, tag, release, or live service operation authorized or performed.

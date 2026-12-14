@@ -60,12 +60,12 @@ int main()
 ## Architecture
 
 ```text
-kavenegar.sdk (facade / orchestration)
-  -> kavenegar.rest (private REST routes and validation)
-  -> kavenegar.codec (private reflection-based wire mapping)
-  -> kavenegar.transport (raw HTTPS exchange)
-  -> kavenegar.model (DTOs, errors and response envelope)
-       -> kavenegar.json (bounded native JSON)
+Canonical textual API (client / model / transport / json)
+  <- public module facades (sdk / model / transport / json)
+  <- private kavenegar.compat bridge
+       <- kavenegar.rest (private route preparation)
+       <- kavenegar.codec (private reflected wire mapping)
+Client implementation -> REST / codec / transport implementations
 ```
 
 The transport's raw HTTP response is deliberately distinct from a validated API response.

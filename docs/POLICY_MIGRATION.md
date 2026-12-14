@@ -33,7 +33,7 @@ annotation probe passed at 33ada9e but its reflection test did not compile
 because optional comparisons lacked direct standard-library includes.
 No prior successful C++26 product gate is assumed.
 
-## Source and CMake hygiene migration (pending)
+## Accepted source and CMake hygiene migration
 
 Previous accepted authority: 6ba6dd966ea0a8f4032a5cf48766ccb03419c0de.
 Approved target: 18a1ad26374e67b23c104d8b88c95273bbc86c03 (three forward
@@ -41,4 +41,11 @@ commits, no divergence). Scope adds MOD-019–030, BLD-021–023, SYN-024–032,
 API-001–002 and VER-020; retain prior selectors and exceptions. Upstream
 commit is unsigned; authenticated owner repository and ancestry establish the
 pin, not a signature. Prior accepted evidence is retained at 646dc00.
-No policy lock promotion until applicable checks are reviewed.
+The final candidate e920f2bba75c87d724ccbefe9f003154330b7bd6 passed the
+[clean V4 and source-layout CI gate](https://github.com/thecompez/Kavenegar/actions/runs/49382222159).
+The lock was promoted only after that acceptance. Schema shape and all 33
+expanded selector IDs were checked against the pinned canonical rules; the
+native CLI migration script was not run locally. No exceptions approved.
+The source audit executable was built from the pinned authority and its
+self-test and layout gate passed. Scope is the selected rules and qualified
+Linux package configuration, not blanket policy conformance.

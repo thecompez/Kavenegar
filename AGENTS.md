@@ -10,5 +10,5 @@ Read [compatibility](docs/COMPATIBILITY.md), [policy migration](docs/POLICY_MIGR
 [roadmap](docs/ROADMAP.md) and [execution checkpoint](docs/EXECUTION_STATE.md).
 Do not claim package or ABI support without independent installed consumers.
 
-Apply SYN-024–032, BLD-021–023 and VER-020 to source/documentation and CMake changes.
+Apply SYN-024–032, BLD-021–023, MOD-015–030, API-001–002 and VER-020 to source/documentation and CMake changes.
 Keep legal metadata grounded in LICENSE; report missing approval and tooling.

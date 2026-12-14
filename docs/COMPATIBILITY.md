@@ -1,6 +1,6 @@
 # Public consumer contract
 
-## Decision (MOD-015–018)
+## Decision (MOD-015–030)
 
 Kavenegar is a public SDK, not an internal application. Textual consumers may
 link a compiled archive without module dependency scanning. The existing
@@ -46,7 +46,7 @@ and functions may have compiler-specific mangled names. Rebuild all consumers
 and discard old BMIs/archives. No binary compatibility with earlier commits
 or across GCC versions, compilers, standard-library ABIs, or flags is promised.
 
-## Packaging (BLD-020)
+## Packaging (BLD-020–023)
 
 Static archives only. C++26 with native reflection/annotations, GCC 16.2+,
 libstdc++ and libcurl >= 7.85. The installed package enforces matching compiler
@@ -65,9 +65,14 @@ prefix before discovery and exercises all existing offline contract tests in
 each advertised mode, direct headers/imports, mixed-TU behavior and version,
 ABI and unsupported-component rejection.
 
-## Acceptance (VER-019)
+## Acceptance (VER-019–020)
 
 Current verification status is in [ROADMAP.md](ROADMAP.md) and
 [EXECUTION_STATE.md](EXECUTION_STATE.md). Windows/macOS, alternate compilers,
 nondefault STL ABI, shared-library distribution, and live REST calls remain
 outside the qualified matrix.
+
+The complete advertised consumer matrix was requalified after the private bridge
+and single curl-target migration at e920f2b (CI 49382222159). No change to
+canonical public attachment, source-level signatures or supported mixing was made.
+No new binary-compatibility promise is inferred.

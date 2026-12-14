@@ -33,10 +33,24 @@ Recovery / execution record: [execution state](EXECUTION_STATE.md).
 
 | ID | Depends on | Acceptance | State |
 |---|---|---|---|
-| HYG-01 | LIB-03 | Authority diff, source metadata and public documentation | Implemented / unverified |
-| HYG-02 | HYG-01 | Private bridge, real header sets, one curl target, codemodel and relocated consumers | Implemented / unverified |
-| HYG-03 | HYG-02 | Formatting and documentation verification, final lock | Implemented / unverified |
+| HYG-01 | LIB-03 | Authority diff, source metadata and public documentation | Verified; authority 18a1ad2, 23 file metadata review, Doxygen gate 49382222159 |
+| HYG-02 | HYG-01 | Private bridge, real header sets, one curl target, codemodel and relocated consumers | Verified; e920f2b, both clean producer and independent consumer jobs passed |
+| HYG-03 | HYG-02 | Formatting and documentation verification, final lock | Verified; clang-format 18.1.3, native layout checker and Doxygen passed; lock promoted |
 
-Baseline LIB coverage remains 3/3 at the previous accepted revision; new scope
-0/3, combined 3/6 (50%) historical package coverage pending requalification.
-No other approved roadmap package is ready until this migration is accepted.
+Baseline LIB coverage 3/3 (100%) `██████████`, requalified by the new V4 gate.
+Added HYG coverage 3/3 (100%) `██████████`. Combined verified acceptance-package
+coverage **6/6 (100%)** `██████████`; this is not overall feature or release readiness.
+
+```mermaid
+flowchart TD
+    A["LIB-03: verified"] --> B["HYG-01: verified"]
+    B --> C["HYG-02: verified"]
+    C --> D["HYG-03: verified"]
+```
+
+Text fallback: LIB-03 → HYG-01 → HYG-02 → HYG-03, all verified.
+Latest accepted executable-input revision: [e920f2b](https://github.com/thecompez/Kavenegar/commit/e920f2bba75c87d724ccbefe9f003154330b7bd6).
+[CI 49382222159](https://github.com/thecompez/Kavenegar/actions/runs/49382222159).
+No additional approved tracked package is dependency-ready. Unqualified platform,
+live-service, parser-fuzzing and specialized DTO work remain outside this
+migration; do not convert them into accepted scope or release claims.
