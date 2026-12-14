@@ -1,8 +1,8 @@
 # Architecture and verification
 
 Reference: [AI for Modern C++](https://github.com/thecompez/ai-for-modern-cpp),
-previous revision `823bfd49e0f720629611b443ee8d555a21a0357a`; migration target
-`6ba6dd966ea0a8f4032a5cf48766ccb03419c0de`. See [policy migration](POLICY_MIGRATION.md). This change follows module-first
+previous revision `823bfd49e0f720629611b443ee8d555a21a0357a`; accepted authority
+`6ba6dd966ea0a8f4032a5cf48766ccb03419c0de` (see the root policy lock). See [policy migration](POLICY_MIGRATION.md). This change follows module-first
 declaration ownership (MOD-001–014), explicit recoverable errors (ERR-001),
 resource lifetime (RES-001), target-local CMake (BLD-001–004), and native reflection
 for actual metadata duplication (MDL-008). Full policy and formatting audit remains unverified.
@@ -43,8 +43,12 @@ passed its CI; this is not evidence for the new C++26 implementation. The local 
 has GCC 14.2 and CMake 3.31.6 and cannot qualify native reflection. GCC 16.2+ and CMake 4.4+
 are enforced; Debug/Release CI runs the five offline tests including reflection mapping and module-boundary validation.
 The initial C++26 CI passed the feature probe but failed on reflection of a using-declaration.
-This revision uses the owning qualified enum and adds an annotation probe. Until this revision's
-CI passes, compilation, runtime behavior, and Doxygen output are NOT VERIFIED.
+The corrected implementation uses the owning qualified enum and an annotation probe.
+The library compatibility migration passed the full clean V4 matrix at revision
+`69cb4e132fe8a5d3a3be4a93808cef4ba6162226`, [CI run 49366506457](https://github.com/thecompez/Kavenegar/actions/runs/49366506457).
+Both Debug and Release passed configure, full build, five producer tests, eight header
+consumer tests, eight module consumer tests, two mixed consumer tests and three
+expected-failure package checks. Release Doxygen HTML/XML and the Client index check passed.
 Live service exchanges, Windows/macOS, parser fuzzing, packaging, specialized DTOs for all
 endpoint responses, and full policy conformance remain NOT VERIFIED.
 

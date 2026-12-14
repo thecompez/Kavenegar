@@ -26,3 +26,42 @@ failed only because Doxygen's Graphviz dot executable was absent. The SDK
 behavior and package evidence is retained. Correct the declared docs tool
 dependency, enforce default libstdc++ ABI at producer/consumer configure,
 add ABI/component negatives and regenerate the final evidence before lock promotion.
+
+## Accepted migration
+
+At 69cb4e132fe8a5d3a3be4a93808cef4ba6162226, GitHub Actions run
+[49366506457](https://github.com/thecompez/Kavenegar/actions/runs/49366506457)
+completed successfully in both jobs (Debug 151927524982, Release 151927525417).
+Exact toolchain: GCC 16.2.0 (Debian 16.2.0-8), CMake 4.4.5, libstdc++ default
+C++11 ABI, Linux x86-64, libcurl 8.24.0, Doxygen 1.17.0 with Graphviz dot.
+
+For each configuration, the clean runner executed:
+
+```sh
+cmake -S . -B out/ci -G Ninja -DCMAKE_CXX_COMPILER=g++-16 -DCMAKE_BUILD_TYPE=<Debug-or-Release> -DKAVENEGAR_BUILD_DOCS=ON
+cmake --build out/ci --parallel 2
+ctest --test-dir out/ci --output-on-failure --no-tests=error
+cmake -DROOT="$PWD" -DBUILD="$PWD/out/ci" -DCOMPILER=/usr/bin/g++-16 -DCONFIG=<Debug-or-Release> -P tests/consumers/verify.cmake
+```
+
+Results: configure PASS (native reflection/annotation and default ABI probes),
+full build PASS, producer CTest 5/5, relocated installed header consumer 8/8,
+module consumer 8/8, mixed consumer 2/2, negative version/ABI/component discovery
+3/3 (expected rejection), for each configuration. Release documentation:
+`cmake --build out/ci --target kavenegar_docs`, nonempty HTML/XML and public
+Client index checks PASS. Total 46/46 CTest cases and six negative package
+checks. No live API request was made. Independent consumer source/build directories
+were separate and the installed prefix was moved before package discovery.
+
+The source ownership review verified the four moved declaration bodies against
+33ada9e9 exactly after removal of module grammar. The module facades contain
+only using re-exports and namespace aliases, and public definitions attach to
+the global module. Private named modules are not installed. This is source
+contract preservation, not binary compatibility with the pre-release module-owned
+archive. Consumers must rebuild. The final metadata-only lock promotion leaves
+all build, source, test and Doxygen input files unchanged.
+
+Mission state: selected migration acceptance complete (LIB-01–03).
+Next action: no remaining eligible work in this scope. Do not merge/tag/release
+without explicit authorization. Unsupported configurations and unrelated product
+work remain outside the qualified scope. No policy exception is approved.

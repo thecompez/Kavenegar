@@ -16,8 +16,18 @@ duplicates no implementation, preserves annotation-based routing, public
 operation signatures and error contracts, and adds relocatable package
 metadata and independent installed-consumer verification.
 
-No exceptions were approved. The formal lock is staged as
-`policy.lock.pending.json` until applicable verification is complete (GOV-009).
+No exceptions were approved. The formal [policy lock](../policy.lock.json) was
+promoted after the applicable V4 acceptance gates passed (GOV-009). The upstream
+commit is unsigned in GitHub's verification metadata; provenance is established by
+the authenticated repository, exact main-branch SHA, one-commit ancestry and explicit
+owner instruction, not a cryptographic signature. Lock structure was checked against
+the pinned schema and the selected rule range was reviewed; native policy CLI execution
+was not performed (no previous registry lock/checkouts and local GCC 14.2).
+
+Accepted engineering evidence: [CI run 49366506457](https://github.com/thecompez/Kavenegar/actions/runs/49366506457),
+source revision `69cb4e132fe8a5d3a3be4a93808cef4ba6162226`. All selected MOD-015–018,
+BLD-020 and VER-019 findings are resolved for the explicitly qualified Linux static
+package configuration; broader policy conformance is not asserted.
 The previous C++23 green CI remains historical evidence only; the C++26
 annotation probe passed at 33ada9e but its reflection test did not compile
 because optional comparisons lacked direct standard-library includes.

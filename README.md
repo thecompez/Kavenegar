@@ -21,7 +21,7 @@ Source integration: `add_subdirectory(Kavenegar)`, link `Kavenegar::Sdk`, and
 `import kavenegar.sdk;`. Or link `Kavenegar::Headers` and
 `#include <kavenegar/client.hpp>` without consumer module scanning.
 
-Installed static package (candidate; qualification tracked in the roadmap):
+Installed static package (qualified on GCC 16.2.0 / libstdc++ / Linux x86-64, Debug and Release; see the roadmap):
 
 ```sh
 cmake --install out/debug --prefix /path/to/sdk
@@ -76,7 +76,7 @@ rejects duplicate wire names at compile time. The architecture test enforces all
 
 ## API documentation
 
-Configure with `-DKAVENEGAR_BUILD_DOCS=ON` (requires Doxygen), then:
+Configure with `-DKAVENEGAR_BUILD_DOCS=ON` (requires Doxygen and Graphviz), then:
 
 ```sh
 cmake --build out/debug --target kavenegar_docs

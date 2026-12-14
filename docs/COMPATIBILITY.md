@@ -15,8 +15,10 @@ silently restored because its signatures and semantics differ.
 
 Public constituent headers are json.hpp, model.hpp and transport.hpp; corresponding
 named modules are kavenegar.json, kavenegar.model and kavenegar.transport.
-All four include/import surfaces and mixed mode are acceptance candidates,
-not qualified configurations until the installed-consumer gate passes.
+All four include/import surfaces and mixed mode (separate TUs plus include-before-import
+in one TU) passed independent relocated static-package verification on GCC 16.2.0,
+CMake 4.4.5, Debian sid Linux x86-64, with default libstdc++ ABI in Debug and Release.
+Other compiler/standard-library combinations and import-before-include in one TU are not qualified.
 
 ## Ownership, ODR and ABI (MOD-016)
 

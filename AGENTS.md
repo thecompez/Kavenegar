@@ -1,7 +1,6 @@
 # Kavenegar engineering entry point
 
-Use the approved authority at the exact revision recorded in the policy lock
-(or the pending migration record until accepted). Do not fetch mutable latest
+Use the approved authority at the exact revision recorded in [`policy.lock.json`](policy.lock.json). Do not fetch mutable latest
 policy as a substitute for the pin. Read upstream AGENTS.md and complete routed
 policies before changes. C++26 and native reflection are required. libcurl is
 the sole direct external runtime library. Public headers own the public
