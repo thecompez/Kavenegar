@@ -17,3 +17,12 @@ First causal retry: parse the list element and capture the module name directly.
 Next action: verify the corrected architecture gate, relocated package consumers
 and Doxygen. Promote the pending lock only after applicable verification.
 Do not merge or release unverified work. No real API key or live service calls.
+
+Evidence for 3cb9412dfda88ba82767c0b52dda6b1adf89e432, run 49365990646:
+GCC 16.2.0 / CMake 4.4.5 / libcurl 8.24.0, both Debug and Release.
+Producer tests 5/5 each; relocated headers 8/8, modules 8/8, mixed 2/2 each;
+negative package version rejected. Debug job succeeded. Release documentation
+failed only because Doxygen's Graphviz dot executable was absent. The SDK
+behavior and package evidence is retained. Correct the declared docs tool
+dependency, enforce default libstdc++ ABI at producer/consumer configure,
+add ABI/component negatives and regenerate the final evidence before lock promotion.

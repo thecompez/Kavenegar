@@ -19,7 +19,7 @@ jobs:
       - name: Install GCC 16 and build dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates g++-16 cmake ninja-build libcurl4-openssl-dev pkg-config doxygen
+          apt-get install -y --no-install-recommends git ca-certificates g++-16 cmake ninja-build libcurl4-openssl-dev pkg-config doxygen graphviz
           g++-16 --version
           cmake --version
           ninja --version
@@ -34,4 +34,8 @@ jobs:
         run: cmake -DROOT="$PWD" -DBUILD="$PWD/out/ci" -DCOMPILER=/usr/bin/g++-16 -DCONFIG=${{ matrix.build-type }} -P tests/consumers/verify.cmake
       - name: Generate public API documentation
         if: matrix.build-type == 'Release'
-        run: cmake --build out/ci --target kavenegar_docs
+        run: |
+          cmake --build out/ci --target kavenegar_docs
+          test -s out/ci/docs/html/index.html
+          test -s out/ci/docs/xml/index.xml
+          grep -Fq '<name>kavenegar::sdk::Client</name>' out/ci/docs/xml/index.xml

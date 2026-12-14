@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 4.4)
 project(Kavenegar VERSION 1.0.0 LANGUAGES CXX)
 
 include(cmake/RequireReflection.cmake)
+include(cmake/RequirePublicAbi.cmake)
+if(NOT KAVENEGAR_LIBSTDCXX_ABI)
+    message(FATAL_ERROR "Kavenegar requires the default libstdc++ C++11 ABI (_GLIBCXX_USE_CXX11_ABI=1).")
+endif()
 find_package(CURL 7.85 REQUIRED)
 
 include(GNUInstallDirs)
@@ -85,14 +89,15 @@ configure_package_config_file(cmake/KavenegarConfig.cmake.in
     INSTALL_DESTINATION "${package_directory}")
 write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfigVersion.cmake"
     VERSION "${PROJECT_VERSION}" COMPATIBILITY ExactVersion)
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfig.cmake"
+install(FILES cmake/RequirePublicAbi.cmake
+    "${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfigVersion.cmake"
     DESTINATION "${package_directory}")
 install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/Kavenegar")
 
 option(KAVENEGAR_BUILD_DOCS "Generate API documentation with Doxygen" OFF)
 if(KAVENEGAR_BUILD_DOCS)
-    find_package(Doxygen REQUIRED)
+    find_package(Doxygen REQUIRED COMPONENTS doxygen dot)
     configure_file(docs/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(kavenegar_docs
         COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile

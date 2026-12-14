@@ -46,8 +46,9 @@ or across GCC versions, compilers, standard-library ABIs, or flags is promised.
 
 Static archives only. C++26 with native reflection/annotations, GCC 16.2+,
 libstdc++ and libcurl >= 7.85. The installed package enforces matching compiler
-ID/version, platform and architecture. Use matching standard-library ABI
-(default libstdc++ dual ABI), build configuration and compatible flags. No
+ID/version, platform and architecture. Both producer and installed-package configure
+check the default libstdc++ C++11 ABI (`_GLIBCXX_USE_CXX11_ABI=1`). Use matching build
+configuration and compatible flags; do not override the ABI on individual targets. No
 cross-compiler ABI, shared library, older C++ language or package-manager
 support is claimed. Header consumers use the Headers component; installed
 module consumers require CMake 4.4+ and Ninja and explicitly select Modules.
@@ -56,8 +57,8 @@ Libcurl and the producer's optional pkg-config link dependency are discovered
 by the package. Private module interfaces, source implementations, tests and
 credentials are not installed. The independent verifier relocates the install
 prefix before discovery and exercises all existing offline contract tests in
-each advertised mode, direct headers/imports, mixed-TU behavior and version
-rejection.
+each advertised mode, direct headers/imports, mixed-TU behavior and version,
+ABI and unsupported-component rejection.
 
 ## Acceptance (VER-019)
 
