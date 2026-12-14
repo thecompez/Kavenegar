@@ -22,14 +22,14 @@ int main()
     using kavenegar::sdk::ErrorKind;
     using kavenegar::sdk::Method;
     using kavenegar::sdk::Request;
-    using kavenegar::sdk::Response;
-    using kavenegar::sdk::Result;
+    using kavenegar::sdk::HttpResponse;
+    using kavenegar::sdk::TransportResult;
     Request captured;
     int count{};
-    const Client client{"TEST_KEY", [&](const Request& request) -> Result {
+    const Client client{"TEST_KEY", [&](const Request& request) -> TransportResult {
         ++count;
         captured = request;
-        return Response{200, R"({"return":{"status":200,"message":"ok"},"entries":[]})"};
+        return HttpResponse{200, R"({"return":{"status":200,"message":"ok"},"entries":[]})"};
     }};
     check(client.send("09120000000", "سلام &+").has_value());
     check(captured.method == Method::Post);
@@ -51,19 +51,19 @@ int main()
     const std::array<std::int64_t, 1> invalidId{-1};
     check(!client.status(invalidId));
     check(count == 4);
-    const Client bad{"bad/key", [&](const Request&) -> Result {
+    const Client bad{"bad/key", [&](const Request&) -> TransportResult {
         ++count;
-        return Response{200, {}};
+        return HttpResponse{200, {}};
     }};
     check(!bad.accountInfo());
     check(count == 4);
-    const Client rejected{"TEST_KEY", [](const Request&) -> Result {
-        return Response{403, "denied"};
+    const Client rejected{"TEST_KEY", [](const Request&) -> TransportResult {
+        return HttpResponse{403, "denied"};
     }};
     const auto denied = rejected.accountInfo();
     check(!denied && denied.error().kind == ErrorKind::Http && denied.error().code == 403);
     check(denied.error().responseBody == "denied");
-    const Client disconnected{"TEST_KEY", [](const Request&) -> Result {
+    const Client disconnected{"TEST_KEY", [](const Request&) -> TransportResult {
         return std::unexpected(kavenegar::sdk::Error{
             ErrorKind::Transport, 28, "timeout", {}});
     }};

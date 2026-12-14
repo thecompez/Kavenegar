@@ -1,0 +1,33 @@
+include(CheckCXXSourceCompiles)
+include(CMakePushCheckState)
+
+if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_VERSION VERSION_LESS "16.2")
+    message(FATAL_ERROR "Kavenegar requires GCC 16.2+ with native C++26 reflection. No C++23 fallback is provided.")
+endif()
+
+cmake_push_check_state(RESET)
+set(CMAKE_REQUIRED_FLAGS "-std=c++26 -freflection")
+check_cxx_source_compiles([=[
+    #include <meta>
+    #include <expected>
+    #include <string_view>
+    struct Probe { int field; };
+    consteval auto verify() -> bool {
+        Probe value{42};
+        template for (constexpr auto member : std::define_static_array(
+            std::meta::nonstatic_data_members_of(^^Probe,
+                std::meta::access_context::unprivileged()))) {
+            if (std::meta::identifier_of(member) != "field" || value.[:member:] != 42) {
+                return false;
+            }
+        }
+        return true;
+    }
+    static_assert(verify());
+    int main() { std::expected<int, int> value{0}; return *value; }
+]=] KAVENEGAR_NATIVE_REFLECTION)
+cmake_pop_check_state()
+
+if(NOT KAVENEGAR_NATIVE_REFLECTION)
+    message(FATAL_ERROR "The selected compiler/library cannot compile and link the required C++26 reflection probe.")
+endif()

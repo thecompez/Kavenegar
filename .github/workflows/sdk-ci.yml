@@ -1,4 +1,4 @@
-name: SDK CI
+name: C++26 SDK CI
 
 on:
   push:
@@ -8,21 +8,24 @@ permissions:
   contents: read
 
 jobs:
-  linux:
+  gcc16:
     runs-on: ubuntu-24.04
+    container: debian:sid
     strategy:
       fail-fast: false
       matrix:
         build-type: [Debug, Release]
-    container: debian:trixie
     steps:
-      - name: Install toolchain and dependencies
+      - name: Install GCC 16 and build dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates g++ cmake ninja-build libcurl4-openssl-dev pkg-config
+          apt-get install -y --no-install-recommends git ca-certificates g++-16 cmake ninja-build libcurl4-openssl-dev pkg-config
+          g++-16 --version
+          cmake --version
+          ninja --version
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Configure
-        run: cmake -S . -B out/ci -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build-type }}
+      - name: Configure with mandatory native reflection
+        run: cmake -S . -B out/ci -G Ninja -DCMAKE_CXX_COMPILER=g++-16 -DCMAKE_BUILD_TYPE=${{ matrix.build-type }}
       - name: Build
         run: cmake --build out/ci --parallel 2
       - name: Offline tests

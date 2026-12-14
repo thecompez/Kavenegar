@@ -54,9 +54,11 @@ input, transport failure, HTTP failure, malformed JSON/envelope, and API rejecti
 HTTP responses preserve a valid API status where available. `Response::entries` and `metadata`
 provide immutable, owning typed JSON values; `get`, `at`, `asString`, `asInteger`, `asNumber`
 and `asBoolean` never silently coerce incompatible types. Child values retain their backing
-storage. `decodeMessages` and `decodeAccount` validate common DTOs; specialized response
+storage. `decodeMessages` and `decodeAccount` validate common DTOs through native C++26 reflection; specialized response
 objects (media, templates, counts, blocked lists, pagination) use typed JSON accessors, not
 individual DTOs. Raw bodies are retained for diagnostics and can contain private data.
+
+Injected transports now return `TransportResult` containing a raw `HttpResponse`; only the reflection codec constructs a validated SDK `Response`. This is an intentional breaking change to custom transport implementations.
 
 The default transport enforces TLS certificate/host verification, disallows redirects and
 verbose logging, uses 5-second connect and 30-second total timeouts, bounds response bodies

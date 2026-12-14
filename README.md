@@ -1,30 +1,27 @@
-# Kavenegar C++ SDK
+# Kavenegar C++26 SDK
 
-Module-first synchronous C++ SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
-The SDK uses only standard C++ for request construction, JSON and data modeling. Its sole direct
-external library dependency is libcurl, for HTTPS/TLS. There is no bundled vendor code, legacy
-header API, RapidJSON or Boost. This is a breaking source migration; existing users must adopt the module API.
+Module-first synchronous SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
+The only direct external library is libcurl for HTTPS/TLS. JSON parsing, encoding, DTO
+mapping and compile-time route validation are implemented in standard C++.
+Native C++26 static reflection is mandatory; no legacy headers, fake reflection or C++23 fallback.
 
 ## Build
 
-CMake 3.30+, Ninja, a C++23 named-module-capable compiler and standard library with
-`std::expected`, and libcurl 7.85+ are required. The verified compiler is GCC 14.2.
-On Debian trixie, install `g++`, `cmake`, `ninja-build`, `libcurl4-openssl-dev` and `pkg-config`.
+Requires GCC 16.2+ with `-freflection`, CMake 4.4+, Ninja and libcurl 7.85+.
+The configure step compiles and links a native reflection probe; an unsupported toolchain
+fails explicitly. Debian sid CI installs GCC 16 and builds Debug and Release.
 
 ```sh
-cmake -S . -B out/debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B out/debug -G Ninja -DCMAKE_CXX_COMPILER=g++-16 -DCMAKE_BUILD_TYPE=Debug
 cmake --build out/debug --parallel
 ctest --test-dir out/debug --output-on-failure --no-tests=error
 ```
 
-For source integration, use `add_subdirectory(Kavenegar)` and link `Kavenegar::Sdk`.
-Binary installation and compiler-specific BMI distribution are not provided.
-
-## Usage
+Source integration: `add_subdirectory(Kavenegar)`, link `Kavenegar::Sdk`, and
+`import kavenegar.sdk;`. Compiler-specific BMI distribution is not provided.
 
 ```cpp
 #include <cstdlib>
-#include <string>
 
 import kavenegar.sdk;
 
@@ -35,25 +32,33 @@ int main()
         return 1;
     }
     const kavenegar::sdk::Client client{key};
-    const auto result = client.accountInfo();
-    if (!result) {
+    const auto response = client.accountInfo();
+    if (!response) {
         return 2;
     }
-    return kavenegar::sdk::decodeAccount(*result) ? 0 : 3;
+    return kavenegar::sdk::decodeAccount(*response) ? 0 : 3;
 }
 ```
 
-Use `client.send(receptor, message)` or `client.verify(receptor, token, templateName)` to
-send potentially billable messages. Never commit keys or log URLs, raw requests or responses.
-
 ## Architecture
 
-- `src/kavenegar/sdk.cppm`: public named module; request, response and JSON contracts.
-- `src/kavenegar/sdk.cpp`: REST route ownership, validation, encoding and DTO decoding.
-- `src/kavenegar/json.cpp`: bounded native JSON parser and string serialization.
-- `src/kavenegar/curl_transport.cpp`: isolated libcurl transport, RAII, TLS and timeouts.
-- `tests/`: independent offline contract, REST route and JSON regression tests.
+```text
+kavenegar.sdk (facade / orchestration)
+  -> kavenegar.rest (private REST routes and validation)
+  -> kavenegar.codec (private reflection-based wire mapping)
+  -> kavenegar.transport (raw HTTPS exchange)
+  -> kavenegar.model (DTOs, errors and response envelope)
+       -> kavenegar.json (bounded native JSON)
+```
 
-[REST endpoints and contracts](docs/API.md) · [Engineering decisions](docs/ENGINEERING.md)
+The transport's raw HTTP response is deliberately distinct from a validated API response.
+The codec uses `std::meta::nonstatic_data_members_of`, `identifier_of`, splices and
+expansion statements for response DTOs and optional request fields. A consteval route check
+ensures every JSON endpoint enum member has exactly one route. The reflected field map also
+rejects duplicate wire names at compile time. The architecture test enforces allowed imports.
 
-MIT license. The CMake version 1.0.0 is a candidate version, not a published release or tag.
+Do not log keys, request URLs, or raw response bodies. Sending messages can incur charges.
+
+[REST API contracts](docs/API.md) · [Engineering decisions](docs/ENGINEERING.md)
+
+MIT license. This branch is a migration candidate, not a published release.

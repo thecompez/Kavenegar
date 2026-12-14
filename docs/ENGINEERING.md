@@ -1,40 +1,45 @@
-# Engineering decisions and verification
+# Architecture and verification
 
-## Design baseline
+Reference: [AI for Modern C++](https://github.com/thecompez/ai-for-modern-cpp),
+revision `823bfd49e0f720629611b443ee8d555a21a0357a`. This change follows module-first
+declaration ownership (MOD-001–014), explicit recoverable errors (ERR-001),
+resource lifetime (RES-001), target-local CMake (BLD-001–004), and native reflection
+for actual metadata duplication (MDL-008). Full policy and formatting audit remains unverified.
 
-Engineering reference: `thecompez/ai-for-modern-cpp`, revision
-`823bfd49e0f720629611b443ee8d555a21a0357a`. The design applies module-first ownership,
-RAII, explicit recoverable error results, immutable owning values, bounded input,
-C++ standard-library headers in global module fragments, target-local CMake and tests.
-The applicable policy families are architecture, C++ engineering, platform/build,
-foundations, verification/delivery and governance; complete routed-policy and formatting
-conformance has not been established.
+## Boundaries
 
-C++23 is deliberately selected instead of the reference C++26 baseline because the verified
-host has GCC 14.2. GCC 14.2 produced internal compiler errors with the separate JSON named
-module; the SDK retains one named module with independently compiled JSON and HTTPS units.
-No textual public-header fallback is used. This decision should be revisited when a newer
-compiler is qualified.
+- `kavenegar.json` owns UTF-8 validation and immutable JSON values. No SDK or network dependency.
+- `kavenegar.model` owns passive domain records and error/result contracts.
+- `kavenegar.transport` owns HTTP exchange and libcurl. It returns raw HTTP data, not service success.
+- `kavenegar.rest` owns the endpoint catalog, request validation and wire encoding.
+- `kavenegar.codec` owns the service envelope and typed record mapping, including request options.
+- `kavenegar.sdk` owns client orchestration; consumers import the facade.
 
-Only libcurl remains as a direct external dependency. System distributions supply libcurl
-and its TLS dependencies and security updates. No custom TLS or cryptography is implemented.
+REST and codec modules are private CMake module file sets. Public types remain accessible through
+the facade, with no textual header fallback. Standard headers remain in global module fragments.
 
-## JSON trust boundary
+## Reflection decision
 
-The native recursive-descent parser validates the whole UTF-8 input and JSON grammar,
-escape sequences and surrogate pairs, rejects duplicate object keys, and rejects numbers
-outside the supported signed/unsigned 64-bit or finite double range. The maximum input
-is 8 MiB, nesting depth is 64 (root depth zero), and node count is 100,000. Object lookups
-use an ordered map; child values share ownership of an immutable tree. JSON string quoting
-preserves valid UTF-8 and escapes control characters. The SDK does not promise arbitrary
-precision numbers, unrestricted RFC 8259 inputs or a general-purpose mutable JSON library.
-The parser is new code; independent fuzzing and security review are not yet verified.
+The implementation uses P2996 native reflection, P1306 expansion statements and P3491
+static storage promotion. Field names are discovered from actual public aggregate members;
+wire-name exceptions are explicitly mapped (for example, `remainingCredit` to `remaincredit`).
+Missing required fields and incompatible scalar types are recoverable protocol failures;
+missing or null optional fields are genuinely absent. Unknown fields are ignored for forward
+compatibility. Private client state is never reflected or serialized. A consteval enum traversal
+checks route completeness and uniqueness. Each reflected request and response schema also
+rejects duplicate wire names at compile time. The CTest architecture gate rejects forbidden
+module imports and mismatched source-directory ownership. The native parser retains the earlier 8 MiB input,
+64 nesting depth and 100,000 node limits, strict UTF-8 and duplicate-key rejection.
 
-## Verification (V3 scope)
+## Verification
 
-Local configuration: Linux, GCC 14.2, CMake 3.31.6, Ninja, libcurl 8.10.1.
-Run the root README commands. The three offline test executables cover request routing for
-32 REST operations, envelope errors, input validation, Unicode and JSON boundary cases.
-The network transport is compiled and linked; actual production HTTP exchanges, Windows,
-macOS, C++26, formatting audit, specialized DTOs for all endpoints and binary packaging
-remain NOT VERIFIED. Tests do not use real credentials or send messages.
+Required level: V3 (public module graph, CMake and behavior). The previous C++23 commit
+passed its CI; this is not evidence for the new C++26 implementation. The local environment
+has GCC 14.2 and CMake 3.31.6 and cannot qualify native reflection. GCC 16.2+ and CMake 4.4+
+are enforced; Debug/Release CI runs the five offline tests including reflection mapping and module-boundary validation.
+Until the new commit's CI passes, compilation and runtime behavior are NOT VERIFIED.
+Live service exchanges, Windows/macOS, parser fuzzing, packaging, specialized DTOs for all
+endpoint responses, and full policy conformance remain NOT VERIFIED.
+
+No secret credentials are used by tests. The Debian sid CI toolchain is moving, not an
+immutable reproducible toolchain lock. libcurl is the sole direct runtime library dependency.

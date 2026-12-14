@@ -14,9 +14,9 @@ module;
 #include <variant>
 #include <vector>
 
-module kavenegar.sdk;
+module kavenegar.json;
 
-namespace kavenegar::sdk::json {
+namespace kavenegar::json {
 
 struct Node {
     using Array = std::vector<Node>;

@@ -13,15 +13,18 @@ module;
 #include <utility>
 #include <curl/curl.h>
 
-module kavenegar.sdk;
+module kavenegar.transport;
 
-namespace kavenegar::sdk {
+namespace kavenegar::transport {
+
+using model::Error;
+using model::ErrorKind;
 
 namespace {
 
 constexpr std::size_t maxBodySize{8 * 1024 * 1024};
 
-[[nodiscard]] auto transportError(long code, std::string message) -> Result
+[[nodiscard]] auto transportError(long code, std::string message) -> TransportResult
 {
     return std::unexpected(Error{ErrorKind::Transport, code, std::move(message), {}, {}});
 }
@@ -59,7 +62,7 @@ auto appendBody(char* data, std::size_t size, std::size_t count, void* context) 
 
 }
 
-[[nodiscard]] auto curlTransport(const Request& request) -> Result
+[[nodiscard]] auto curlTransport(const Request& request) -> TransportResult
 {
     static const CurlRuntime runtime;
     if (runtime.status != CURLE_OK) {
@@ -70,7 +73,7 @@ auto appendBody(char* data, std::size_t size, std::size_t count, void* context) 
     if (!handle) {
         return transportError(0, "Cannot allocate HTTP handle");
     }
-    Response response;
+    HttpResponse response;
     const auto setup = [&](auto option, auto value) {
         return curl_easy_setopt(handle.get(), option, value) == CURLE_OK;
     };

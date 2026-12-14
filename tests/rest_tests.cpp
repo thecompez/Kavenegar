@@ -37,18 +37,18 @@ int main()
     using kavenegar::sdk::Method;
     using kavenegar::sdk::Parameters;
     using kavenegar::sdk::Request;
-    using kavenegar::sdk::Response;
-    using kavenegar::sdk::Result;
+    using kavenegar::sdk::HttpResponse;
+    using kavenegar::sdk::TransportResult;
     using kavenegar::sdk::Sms;
     using kavenegar::sdk::Upload;
     Request captured;
     int count{};
     std::string body{R"({"return":{"status":200,"message":"ok"},"entries":[]})"};
     long http{200};
-    const Client client{"TEST_KEY", [&](const Request& request) -> Result {
+    const Client client{"TEST_KEY", [&](const Request& request) -> TransportResult {
         ++count;
         captured = request;
-        return Response{http, body};
+        return HttpResponse{http, body};
     }};
     struct Case {
         Endpoint endpoint;
