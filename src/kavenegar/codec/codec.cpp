@@ -1,3 +1,13 @@
+/**
+ * @file src/kavenegar/codec/codec.cpp
+ * @brief Native reflection mapping for service envelopes, records, and request options.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 module;
 
 #include <concepts>
@@ -26,12 +36,9 @@ using model::Error;
 using model::JsonValue;
 using model::JsonType;
 using model::Response;
-using model::Upload;
 using model::Result;
 using model::Parameters;
-using model::Endpoint;
 using model::SendOptions;
-using model::Sms;
 using model::BatchOptions;
 using model::VerifyOptions;
 using model::Message;
@@ -44,41 +51,26 @@ struct ApiEnvelope {
     std::string message;
 };
 
-// Wire names are independent of public C++ naming; exceptional spellings are explicit.
+/**
+ * @brief Resolves the protocol name attached to a model declaration.
+ * @param member Reflection of a public aggregate member.
+ * @return Native identifier or annotated name, in static storage.
+ * @details Duplicate overrides are compile-time errors.
+ */
 consteval auto wireName(std::meta::info member) -> std::string_view
 {
-    const auto name = std::meta::identifier_of(member);
-    if (name == "messageId") {
-        return "messageid";
+    const auto names = std::meta::annotations_of_with_type(member, ^^model::schema::WireName);
+    if (names.empty()) {
+        return std::meta::identifier_of(member);
     }
-    if (name == "text") {
-        return "message";
+    if (names.size() != 1) {
+        throw "A field must have at most one WireName annotation";
     }
-    if (name == "statusText") {
-        return "statustext";
-    }
-    if (name == "remainingCredit") {
-        return "remaincredit";
-    }
-    if (name == "expiryDate") {
-        return "expiredate";
-    }
-    if (name == "localId") {
-        return "localid";
-    }
-    if (name == "mediaId") {
-        return "mediaid";
-    }
-    if (name == "types") {
-        return "type";
-    }
-    if (name == "localMessageIds") {
-        return "localmessageids";
-    }
-    return name;
+    const auto name = std::meta::extract<model::schema::WireName>(names.front());
+    return std::define_static_string(std::string_view{name.value});
 }
 
-// Reflect each aggregate once and reject ambiguous wire schemas before runtime.
+/** @brief Rejects ambiguous or empty wire names before runtime. */
 template<class T>
 consteval auto uniqueWireNames() -> bool
 {
@@ -131,6 +123,7 @@ template<class T>
     return std::unexpected(protocol("Invalid JSON field: " + std::string{field}));
 }
 
+/** @brief Decodes one aggregate, preserving absent optional fields. */
 template<class T>
 [[nodiscard]] auto decodeRecord(const JsonValue& object) -> std::expected<T, Error>
 {
@@ -198,6 +191,7 @@ auto appendField(Parameters& fields, std::string_view name, const std::vector<T>
     fields.emplace_back(name, std::move(array));
 }
 
+/** @brief Serializes present options using reflected protocol names. */
 template<class T>
 auto appendRecord(Parameters& fields, const T& options) -> void
 {

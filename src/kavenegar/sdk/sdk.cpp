@@ -1,3 +1,13 @@
+/**
+ * @file src/kavenegar/sdk/sdk.cpp
+ * @brief Client orchestration and operation-specific request construction.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 module;
 
 #include <algorithm>

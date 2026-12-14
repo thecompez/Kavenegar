@@ -1,3 +1,13 @@
+/**
+ * @file src/kavenegar/rest/rest.cpp
+ * @brief Compile-time route materialization, request validation, and form encoding.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 module;
 
 #include <algorithm>
@@ -76,49 +86,59 @@ struct Route {
     bool multipart{};
 };
 
-constexpr std::array routes{
-    Route{Endpoint::Send, "sms/send", Method::Post, "receptor message",
-          "sender date type localid hide tag policy mediaid"},
-    Route{Endpoint::SendArray, "sms/sendarray", Method::Post, "receptor sender message",
-          "date type localmessageids hide tag policy mediaid"},
-    Route{Endpoint::Status, "sms/status", Method::Get, "messageid", ""},
-    Route{Endpoint::StatusByLocalId, "sms/statuslocalmessageid", Method::Get, "localid", ""},
-    Route{Endpoint::StatusByReceptor, "sms/statusbyreceptor", Method::Get, "receptor startdate", "enddate"},
-    Route{Endpoint::Select, "sms/select", Method::Get, "messageid", ""},
-    Route{Endpoint::SelectOutbox, "sms/selectoutbox", Method::Get, "startdate", "enddate sender"},
-    Route{Endpoint::LatestOutbox, "sms/latestoutbox", Method::Get, "", "pagesize sender"},
-    Route{Endpoint::CountOutbox, "sms/countoutbox", Method::Get, "startdate", "enddate status"},
-    Route{Endpoint::Cancel, "sms/cancel", Method::Post, "messageid", ""},
-    Route{Endpoint::Receive, "sms/receive", Method::Get, "linenumber isread", ""},
-    Route{Endpoint::InboxPaged, "sms/inboxpaged", Method::Get, "linenumber isread", "startdate enddate pagenumber"},
-    Route{Endpoint::BlockedList, "line/blocked/list", Method::Get, "linenumber", "blockreason startdate pagenumber"},
-    Route{Endpoint::BlockedAdd, "line/blocked/add", Method::Post, "linenumber receptor", "", true},
-    Route{Endpoint::BlockedRemove, "line/blocked/remove", Method::Delete, "linenumber receptor", ""},
-    Route{Endpoint::BlockedExists, "line/blocked/exists", Method::Get, "linenumber receptor", ""},
-    Route{Endpoint::CountInbox, "sms/countinbox", Method::Get, "startdate", "enddate linenumber isread"},
-    Route{Endpoint::VerifyLookup, "verify/lookup", Method::Post, "receptor token template", "token2 token3 token10 token20 type tag"},
-    Route{Endpoint::TemplateList, "verify/templatelist", Method::Get, "", "page apiKey localId"},
-    Route{Endpoint::CloneTemplate, "verify/clonetemplate", Method::Get, "newTemplateName", "sourceTemplateId sourceTemplateName apiKey localId"},
-    Route{Endpoint::AddTemplate, "verify/addtemplate", Method::Get, "sourceType sendMethod name", "sourceUrl sourceName fallBackMethod primaryLineNumber secondaryLineNumber switchTTL textMessage voiceMessage apiKey localId"},
-    Route{Endpoint::UpdateTemplate, "verify/updatetemplate", Method::Get, "templateId sourceType sendMethod name", "fallBackMethod primaryLineNumber secondaryLineNumber switchTTL sourceUrl sourceName textMessage voiceMessage apiKey localId"},
-    Route{Endpoint::GetTemplate, "verify/gettemplate", Method::Get, "id", "apiKey localId"},
-    Route{Endpoint::DeleteTemplate, "verify/deletetemplate", Method::Get, "id", "apiKey localId"},
-    Route{Endpoint::MakeTts, "call/maketts", Method::Post, "receptor message", "date localid repeat tag"},
-    Route{Endpoint::AccountInfo, "account/info", Method::Get, "", ""},
-    Route{Endpoint::AccountConfig, "account/config", Method::Get, "", "apilogs debugmode defaultsender mincreditalarm resendfailed"},
-    Route{Endpoint::MediaList, "media/list", Method::Get, "", "page size"},
-    Route{Endpoint::MediaGet, "media/get", Method::Get, "id", ""},
-    Route{Endpoint::MediaDelete, "media/delete", Method::Delete, "id", ""},
-    Route{Endpoint::GetDate, "utils/getdate", Method::Get, "", ""}
-};
+/**
+ * @brief Materializes the route contract attached to an enumerator.
+ * @tparam E Reflection of an Endpoint enumerator.
+ * @return Owned structural route descriptor.
+ */
+template<std::meta::info E>
+consteval auto routeSpec() -> model::schema::RouteSpec
+{
+    const auto annotations = std::meta::annotations_of_with_type(E, ^^model::schema::RouteSpec);
+    if (annotations.size() != 1) {
+        throw "Each endpoint requires exactly one RouteSpec annotation";
+    }
+    return std::meta::extract<model::schema::RouteSpec>(annotations.front());
+}
+
+/** @brief Owns descriptor storage for the program lifetime. */
+template<std::meta::info E>
+inline constexpr auto descriptor = routeSpec<E>();
+
+/** @brief Derives all route rows directly from the annotated endpoint enum. */
+consteval auto buildRoutes()
+{
+    constexpr auto count = std::meta::enumerators_of(^^model::Endpoint).size();
+    std::array<Route, count> result{};
+    std::size_t index{};
+    template for (constexpr auto enumerator :
+        std::define_static_array(std::meta::enumerators_of(^^model::Endpoint))) {
+        const auto& spec = descriptor<enumerator>;
+        result[index++] = Route{[:enumerator:], spec.path, spec.method,
+            spec.required, spec.optional, spec.multipart};
+    }
+    return result;
+}
+
+constexpr auto routes = buildRoutes();
 
 /** Every declared endpoint has exactly one route. Upload is a separate binary contract. */
 consteval auto completeRouteTable() -> bool
 {
     template for (constexpr auto enumerator :
-        std::define_static_array(std::meta::enumerators_of(^^Endpoint))) {
+        std::define_static_array(std::meta::enumerators_of(^^model::Endpoint))) {
         if (std::ranges::count(routes, [:enumerator:], &Route::endpoint) != 1) {
             return false;
+        }
+    }
+    for (std::size_t left{}; left < routes.size(); ++left) {
+        if (routes[left].path.empty()) {
+            return false;
+        }
+        for (auto right = left + 1; right < routes.size(); ++right) {
+            if (routes[left].path == routes[right].path) {
+                return false;
+            }
         }
     }
     return true;
@@ -183,6 +203,7 @@ static_assert(completeRouteTable(), "REST endpoint metadata must be complete and
     }
     return true;
 }
+
 [[nodiscard]] auto validBatch(const Parameters& fields) -> bool
 {
     std::size_t count{};

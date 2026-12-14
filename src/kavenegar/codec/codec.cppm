@@ -1,8 +1,22 @@
+/**
+ * @file src/kavenegar/codec/codec.cppm
+ * @brief Internal typed mapping and service response validation contracts.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 module;
 
 #include <expected>
 #include <vector>
 
+/**
+ * @module kavenegar.codec
+ * @brief Internal typed mapping and service response validation contracts.
+ */
 export module kavenegar.codec;
 
 import kavenegar.model;

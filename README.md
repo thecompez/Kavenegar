@@ -3,7 +3,7 @@
 Module-first synchronous SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
 The only direct external library is libcurl for HTTPS/TLS. JSON parsing, encoding, DTO
 mapping and compile-time route validation are implemented in standard C++.
-Native C++26 static reflection is mandatory; no legacy headers, fake reflection or C++23 fallback.
+Native C++26 static reflection and P3394 annotations are mandatory; no legacy headers, fake reflection or C++23 fallback.
 
 ## Build
 
@@ -53,9 +53,21 @@ kavenegar.sdk (facade / orchestration)
 
 The transport's raw HTTP response is deliberately distinct from a validated API response.
 The codec uses `std::meta::nonstatic_data_members_of`, `identifier_of`, splices and
-expansion statements for response DTOs and optional request fields. A consteval route check
-ensures every JSON endpoint enum member has exactly one route. The reflected field map also
+expansion statements for response DTOs and optional request fields. Every endpoint enumerator owns its route annotation; the route table is derived at compile time.
+Field-name overrides are also annotations attached to model declarations. The reflected field map also
 rejects duplicate wire names at compile time. The architecture test enforces allowed imports.
+
+## API documentation
+
+Configure with `-DKAVENEGAR_BUILD_DOCS=ON` (requires Doxygen), then:
+
+```sh
+cmake --build out/debug --target kavenegar_docs
+```
+
+HTML output: `out/debug/docs/html/index.html`. XML output is generated as well.
+Warnings are treated as documentation failures. File headers include ownership, MIT licensing
+and module responsibility; public operation contracts describe lifetimes, errors and side effects.
 
 Do not log keys, request URLs, or raw response bodies. Sending messages can incur charges.
 

@@ -19,14 +19,17 @@ jobs:
       - name: Install GCC 16 and build dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates g++-16 cmake ninja-build libcurl4-openssl-dev pkg-config
+          apt-get install -y --no-install-recommends git ca-certificates g++-16 cmake ninja-build libcurl4-openssl-dev pkg-config doxygen
           g++-16 --version
           cmake --version
           ninja --version
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Configure with mandatory native reflection
-        run: cmake -S . -B out/ci -G Ninja -DCMAKE_CXX_COMPILER=g++-16 -DCMAKE_BUILD_TYPE=${{ matrix.build-type }}
+        run: cmake -S . -B out/ci -G Ninja -DCMAKE_CXX_COMPILER=g++-16 -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} -DKAVENEGAR_BUILD_DOCS=ON
       - name: Build
         run: cmake --build out/ci --parallel 2
       - name: Offline tests
         run: ctest --test-dir out/ci --output-on-failure --no-tests=error
+      - name: Generate public API documentation
+        if: matrix.build-type == 'Release'
+        run: cmake --build out/ci --target kavenegar_docs

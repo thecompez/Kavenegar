@@ -1,0 +1,28 @@
+PROJECT_NAME           = "Kavenegar C++26 SDK"
+PROJECT_NUMBER         = "@PROJECT_VERSION@"
+PROJECT_BRIEF          = "Module-first C++ SDK for Kavenegar REST API"
+OUTPUT_DIRECTORY       = "@CMAKE_CURRENT_BINARY_DIR@/docs"
+INPUT                  = "@CMAKE_CURRENT_SOURCE_DIR@/src/kavenegar/sdk" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/src/kavenegar/model" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/src/kavenegar/json" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/src/kavenegar/transport" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/docs/mainpage.dox"
+FILE_PATTERNS          = *.cppm *.dox
+EXTENSION_MAPPING      = cppm=C++
+RECURSIVE              = YES
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        = "@CMAKE_CURRENT_SOURCE_DIR@"
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+MARKDOWN_SUPPORT       = YES
+JAVADOC_AUTOBRIEF      = YES
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = FAIL_ON_WARNINGS

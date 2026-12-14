@@ -1,0 +1,23 @@
+/**
+ * @mainpage Kavenegar C++26 SDK
+ *
+ * Import `kavenegar.sdk` and link the CMake target `Kavenegar::Sdk`.
+ *
+ * @section overview Architecture
+ * The public facade coordinates a bounded native JSON parser, passive domain
+ * records, a reflected REST catalog, typed wire mapping and a libcurl HTTPS boundary.
+ * The client owns its API key and transport; all operations are synchronous.
+ *
+ * @section errors Error handling
+ * Recoverable failures are returned as std::expected. An HTTP exchange is not
+ * a service success until both the HTTP and API status are checked.
+ * Allocation failures and exceptions from custom transports propagate.
+ *
+ * @section security Credentials and delivery
+ * Do not log credentials, raw URLs, message bodies, OTPs or unredacted service responses.
+ * Sending messages may incur charges; do not blindly retry an ambiguous transport error.
+ *
+ * @section source Source integration
+ * Use GCC 16.2 or newer with native C++26 reflection, CMake 4.4 or newer,
+ * Ninja, and libcurl. No external JSON library is required.
+ */

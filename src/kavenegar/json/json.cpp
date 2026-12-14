@@ -1,3 +1,13 @@
+/**
+ * @file src/kavenegar/json/json.cpp
+ * @brief Bounded native JSON parser and Unicode string encoding.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 module;
 
 #include <charconv>

@@ -1,9 +1,23 @@
+/**
+ * @file src/kavenegar/rest/rest.cppm
+ * @brief Internal route preparation and multipart request contracts.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 module;
 
 #include <expected>
 #include <optional>
 #include <string_view>
 
+/**
+ * @module kavenegar.rest
+ * @brief Internal route preparation and multipart request contracts.
+ */
 export module kavenegar.rest;
 
 import kavenegar.model;

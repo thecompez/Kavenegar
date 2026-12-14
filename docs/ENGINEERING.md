@@ -22,11 +22,12 @@ the facade, with no textual header fallback. Standard headers remain in global m
 
 The implementation uses P2996 native reflection, P1306 expansion statements and P3491
 static storage promotion. Field names are discovered from actual public aggregate members;
-wire-name exceptions are explicitly mapped (for example, `remainingCredit` to `remaincredit`).
+wire-name exceptions are declared on the fields with P3394 `WireName` annotations. The
+endpoint enum owns the P3394 `RouteSpec` annotations; `buildRoutes()` derives the entire table.
 Missing required fields and incompatible scalar types are recoverable protocol failures;
 missing or null optional fields are genuinely absent. Unknown fields are ignored for forward
 compatibility. Private client state is never reflected or serialized. A consteval enum traversal
-checks route completeness and uniqueness. Each reflected request and response schema also
+checks route completeness and path uniqueness. No parallel handwritten route table is maintained. Each reflected request and response schema also
 rejects duplicate wire names at compile time. The CTest architecture gate rejects forbidden
 module imports and mismatched source-directory ownership. The native parser retains the earlier 8 MiB input,
 64 nesting depth and 100,000 node limits, strict UTF-8 and duplicate-key rejection.
@@ -37,7 +38,9 @@ Required level: V3 (public module graph, CMake and behavior). The previous C++23
 passed its CI; this is not evidence for the new C++26 implementation. The local environment
 has GCC 14.2 and CMake 3.31.6 and cannot qualify native reflection. GCC 16.2+ and CMake 4.4+
 are enforced; Debug/Release CI runs the five offline tests including reflection mapping and module-boundary validation.
-Until the new commit's CI passes, compilation and runtime behavior are NOT VERIFIED.
+The initial C++26 CI passed the feature probe but failed on reflection of a using-declaration.
+This revision uses the owning qualified enum and adds an annotation probe. Until this revision's
+CI passes, compilation, runtime behavior, and Doxygen output are NOT VERIFIED.
 Live service exchanges, Windows/macOS, parser fuzzing, packaging, specialized DTOs for all
 endpoint responses, and full policy conformance remain NOT VERIFIED.
 

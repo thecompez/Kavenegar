@@ -1,3 +1,13 @@
+/**
+ * @file src/kavenegar/transport/curl_transport.cpp
+ * @brief RAII-based libcurl HTTPS transport implementation.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 module;
 
 #include <cstddef>

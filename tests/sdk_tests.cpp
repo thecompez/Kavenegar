@@ -1,3 +1,13 @@
+/**
+ * @file tests/sdk_tests.cpp
+ * @brief Offline client operation and error-handling regression tests.
+ * @copyright Copyright (c) 2019 Kambiz Asadzadeh
+ * @par License
+ * MIT (see LICENSE in the repository root).
+ */
+
+// SPDX-License-Identifier: MIT
+
 #include <array>
 #include <cstdint>
 #include <expected>

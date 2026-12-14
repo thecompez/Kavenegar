@@ -41,6 +41,17 @@ if(UNIX)
     endif()
 endif()
 
+option(KAVENEGAR_BUILD_DOCS "Generate API documentation with Doxygen" OFF)
+if(KAVENEGAR_BUILD_DOCS)
+    find_package(Doxygen REQUIRED)
+    configure_file(docs/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
+    add_custom_target(kavenegar_docs
+        COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        COMMENT "Generating Kavenegar public API documentation"
+        VERBATIM)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
     add_test(NAME kavenegar_architecture COMMAND ${CMAKE_COMMAND}
