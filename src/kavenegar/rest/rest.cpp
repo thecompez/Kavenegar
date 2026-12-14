@@ -30,13 +30,20 @@ import kavenegar.compat;
 
 namespace kavenegar::rest {
 
-using model::Error;
-using model::ErrorKind;
 using model::Endpoint;
-using model::Parameters;
+
+using model::Error;
+
+using model::ErrorKind;
+
 using model::JsonType;
+
+using model::Parameters;
+
 using model::Upload;
+
 using transport::Method;
+
 using transport::Request;
 
 namespace {
@@ -55,8 +62,8 @@ constexpr std::size_t maxFormSize{8 * 1024 * 1024};
     for (const char value : input) {
         const auto byte = static_cast<unsigned char>(value);
         if ((byte >= 'a' && byte <= 'z') || (byte >= 'A' && byte <= 'Z') ||
-            (byte >= '0' && byte <= '9') || byte == '-' || byte == '_' ||
-            byte == '.' || byte == '~') {
+            (byte >= '0' && byte <= '9') || byte == '-' || byte == '_' || byte == '.' ||
+            byte == '~') {
             result += value;
         } else {
             result += '%';
@@ -70,8 +77,8 @@ constexpr std::size_t maxFormSize{8 * 1024 * 1024};
 [[nodiscard]] auto validKey(std::string_view key) -> bool
 {
     return !key.empty() && key.size() <= 512 && std::ranges::all_of(key, [](char c) {
-        return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-               (c >= '0' && c <= '9') || c == '-' || c == '_';
+        return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+               c == '-' || c == '_';
     });
 }
 
@@ -89,7 +96,7 @@ struct Route {
  * @tparam E Reflection of an Endpoint enumerator.
  * @return Owned structural route descriptor.
  */
-template<std::meta::info E>
+template <std::meta::info E>
 consteval auto routeSpec() -> model::schema::RouteSpec
 {
     const auto annotations = std::meta::annotations_of_with_type(E, ^^model::schema::RouteSpec);
@@ -100,7 +107,7 @@ consteval auto routeSpec() -> model::schema::RouteSpec
 }
 
 /** @brief Owns descriptor storage for the program lifetime. */
-template<std::meta::info E>
+template <std::meta::info E>
 inline constexpr auto descriptor = routeSpec<E>();
 
 /** @brief Derives all route rows directly from the annotated endpoint enum. */
@@ -110,10 +117,15 @@ consteval auto buildRoutes()
     std::array<Route, count> result{};
     std::size_t index{};
     template for (constexpr auto enumerator :
-        std::define_static_array(std::meta::enumerators_of(^^model::Endpoint))) {
+                  std::define_static_array(std::meta::enumerators_of(^^model::Endpoint)))
+    {
         const auto& spec = descriptor<enumerator>;
-        result[index++] = Route{[:enumerator:], spec.path, spec.method,
-            spec.required, spec.optional, spec.multipart};
+        result[index++] = Route{[:enumerator:],
+                                              spec.path,
+                                              spec.method,
+                                              spec.required,
+                                              spec.optional,
+                                              spec.multipart};
     }
     return result;
 }
@@ -124,7 +136,8 @@ constexpr auto routes = buildRoutes();
 consteval auto completeRouteTable() -> bool
 {
     template for (constexpr auto enumerator :
-        std::define_static_array(std::meta::enumerators_of(^^model::Endpoint))) {
+                  std::define_static_array(std::meta::enumerators_of(^^model::Endpoint)))
+    {
         if (std::ranges::count(routes, [:enumerator:], &Route::endpoint) != 1) {
             return false;
         }
@@ -177,8 +190,8 @@ static_assert(completeRouteTable(), "REST endpoint metadata must be complete and
 [[nodiscard]] auto validList(std::string_view value, std::size_t limit) -> bool
 {
     return !value.empty() && value.front() != ',' && value.back() != ',' &&
-        value.find(",,") == std::string_view::npos &&
-        static_cast<std::size_t>(std::ranges::count(value, ',')) < limit;
+           value.find(",,") == std::string_view::npos &&
+           static_cast<std::size_t>(std::ranges::count(value, ',')) < limit;
 }
 
 [[nodiscard]] auto validIdList(std::string_view value, std::size_t limit) -> bool
@@ -211,16 +224,18 @@ static_assert(completeRouteTable(), "REST endpoint metadata must be complete and
             return false;
         }
         const auto array = json::parse(*value);
-        if (!array || array->type() != JsonType::Array || array->size() == 0 || array->size() > 200 ||
-            (count != 0 && array->size() != count)) {
+        if (!array || array->type() != JsonType::Array || array->size() == 0 ||
+            array->size() > 200 || (count != 0 && array->size() != count)) {
             return false;
         }
         count = array->size();
         for (std::size_t i{}; i < array->size(); ++i) {
             const auto item = array->at(i);
             const auto text = item ? item->asString() : std::nullopt;
-            if (!text || text->empty() || (std::string_view{name} == "receptor" &&
-                std::string_view{text->data(), text->size()}.find(',') != std::string_view::npos)) {
+            if (!text || text->empty() ||
+                (std::string_view{name} == "receptor" &&
+                 std::string_view{text->data(), text->size()}.find(',') !=
+                     std::string_view::npos)) {
                 return false;
             }
         }
@@ -249,21 +264,25 @@ static_assert(completeRouteTable(), "REST endpoint metadata must be complete and
 {
     std::int64_t value{};
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-    return error == std::errc{} && end == text.data() + text.size() &&
-           value > 0 && value <= maximum;
+    return error == std::errc{} && end == text.data() + text.size() && value > 0 &&
+           value <= maximum;
 }
 
-[[nodiscard]] auto makeRequest(std::string_view path, Method method,
-                               const Parameters& parameters, std::string_view apiKey,
-                               std::optional<Upload> upload = {}, bool multipart = false) -> Prepared
+[[nodiscard]] auto makeRequest(
+    std::string_view path,
+    Method method,
+    const Parameters& parameters,
+    std::string_view apiKey,
+    std::optional<Upload> upload = {},
+    bool multipart = false) -> Prepared
 {
     if (!validKey(apiKey)) {
         return invalid("Invalid API key format");
     }
     Request request;
     request.method = method;
-    request.url = "https://api.kavenegar.com/v1/" + std::string{apiKey} + "/" +
-                  std::string{path} + ".json";
+    request.url =
+        "https://api.kavenegar.com/v1/" + std::string{apiKey} + "/" + std::string{path} + ".json";
     request.upload = std::move(upload);
     request.multipart = multipart;
     std::size_t inputSize{};
@@ -297,8 +316,11 @@ static_assert(completeRouteTable(), "REST endpoint metadata must be complete and
 
 }
 
-auto prepare(Endpoint endpoint, const Parameters& parameters, std::string_view apiKey,
-             std::optional<Method> overrideMethod) -> Prepared
+auto prepare(
+    Endpoint endpoint,
+    const Parameters& parameters,
+    std::string_view apiKey,
+    std::optional<Method> overrideMethod) -> Prepared
 {
     const auto route = std::ranges::find(routes, endpoint, &Route::endpoint);
     if (route == routes.end()) {
@@ -324,8 +346,7 @@ auto prepare(Endpoint endpoint, const Parameters& parameters, std::string_view a
         }
         required.remove_prefix(end + 1);
     }
-    if (endpoint == Endpoint::CloneTemplate &&
-        !hasParameter(parameters, "sourceTemplateId") &&
+    if (endpoint == Endpoint::CloneTemplate && !hasParameter(parameters, "sourceTemplateId") &&
         !hasParameter(parameters, "sourceTemplateName")) {
         return invalid("A source template ID or name is required");
     }
@@ -346,8 +367,7 @@ auto prepare(Endpoint endpoint, const Parameters& parameters, std::string_view a
             }
         }
     }
-    if (const auto* read = parameter(parameters, "isread");
-        read && *read != "0" && *read != "1") {
+    if (const auto* read = parameter(parameters, "isread"); read && *read != "0" && *read != "1") {
         return invalid("isread must be zero or one");
     }
     if (endpoint == Endpoint::LatestOutbox) {
@@ -362,7 +382,8 @@ auto prepare(Endpoint endpoint, const Parameters& parameters, std::string_view a
             return invalid("Page number and page size must be positive integers");
         }
     }
-    if (endpoint == Endpoint::Status || endpoint == Endpoint::Select || endpoint == Endpoint::Cancel) {
+    if (endpoint == Endpoint::Status || endpoint == Endpoint::Select ||
+        endpoint == Endpoint::Cancel) {
         if (!validIdList(*parameter(parameters, "messageid"), 500)) {
             return invalid("Request requires 1–500 positive message IDs");
         }
@@ -372,7 +393,7 @@ auto prepare(Endpoint endpoint, const Parameters& parameters, std::string_view a
         return invalid("Request requires 1–500 positive local IDs");
     }
     if (overrideMethod && (endpoint != Endpoint::Send ||
-        (*overrideMethod != Method::Get && *overrideMethod != Method::Post))) {
+                           (*overrideMethod != Method::Get && *overrideMethod != Method::Post))) {
         return invalid("Unsupported method override");
     }
     const auto method = overrideMethod.value_or(
@@ -389,12 +410,13 @@ auto prepareUpload(Upload upload, std::string_view apiKey) -> Prepared
     std::ranges::transform(filename, filename.begin(), [](char c) {
         return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
     });
-    const bool extensionMatches =
-        (upload.mimeType == "image/jpeg" && (filename.ends_with(".jpg") || filename.ends_with(".jpeg"))) ||
-        (upload.mimeType == "image/gif" && filename.ends_with(".gif")) ||
-        (video && filename.ends_with(".mp4"));
-    if ((!image && !video) || !extensionMatches || upload.bytes.empty() || upload.bytes.size() > limit ||
-        upload.filename.empty() || upload.filename.find_first_of("/\\\r\n") != std::string::npos ||
+    const bool extensionMatches = (upload.mimeType == "image/jpeg" &&
+                                   (filename.ends_with(".jpg") || filename.ends_with(".jpeg"))) ||
+                                  (upload.mimeType == "image/gif" && filename.ends_with(".gif")) ||
+                                  (video && filename.ends_with(".mp4"));
+    if ((!image && !video) || !extensionMatches || upload.bytes.empty() ||
+        upload.bytes.size() > limit || upload.filename.empty() ||
+        upload.filename.find_first_of("/\\\r\n") != std::string::npos ||
         upload.filename.find('\0') != std::string::npos) {
         return invalid("Unsupported media type, filename or size");
     }

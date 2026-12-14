@@ -26,6 +26,7 @@
 namespace kavenegar::transport {
 
 using model::Error;
+
 using model::ErrorKind;
 
 namespace {
@@ -42,6 +43,7 @@ struct CurlRuntime final {
     CurlRuntime() = default;
     CurlRuntime(const CurlRuntime&) = delete;
     auto operator=(const CurlRuntime&) -> CurlRuntime& = delete;
+
     ~CurlRuntime() noexcept
     {
         if (status == CURLE_OK) {
@@ -50,13 +52,12 @@ struct CurlRuntime final {
     }
 };
 
-// Never propagate a C++ exception through the C callback boundary.
+/** @brief Prevents C++ exceptions from crossing the C callback boundary. */
 auto appendBody(char* data, std::size_t size, std::size_t count, void* context) noexcept
     -> std::size_t
 {
     auto& body = *static_cast<std::string*>(context);
-    if (body.size() > maxBodySize ||
-        (size != 0 && count > (maxBodySize - body.size()) / size)) {
+    if (body.size() > maxBodySize || (size != 0 && count > (maxBodySize - body.size()) / size)) {
         return 0;
     }
     const auto bytes = size * count;
@@ -85,16 +86,11 @@ auto appendBody(char* data, std::size_t size, std::size_t count, void* context) 
     const auto setup = [&](auto option, auto value) {
         return curl_easy_setopt(handle.get(), option, value) == CURLE_OK;
     };
-    if (!setup(CURLOPT_URL, request.url.c_str()) ||
-        !setup(CURLOPT_NOSIGNAL, 1L) ||
-        !setup(CURLOPT_CONNECTTIMEOUT_MS, 5000L) ||
-        !setup(CURLOPT_TIMEOUT_MS, 30000L) ||
-        !setup(CURLOPT_SSL_VERIFYPEER, 1L) ||
-        !setup(CURLOPT_SSL_VERIFYHOST, 2L) ||
-        !setup(CURLOPT_FOLLOWLOCATION, 0L) ||
-        !setup(CURLOPT_PROTOCOLS_STR, "https") ||
-        !setup(CURLOPT_VERBOSE, 0L) ||
-        !setup(CURLOPT_WRITEFUNCTION, &appendBody) ||
+    if (!setup(CURLOPT_URL, request.url.c_str()) || !setup(CURLOPT_NOSIGNAL, 1L) ||
+        !setup(CURLOPT_CONNECTTIMEOUT_MS, 5000L) || !setup(CURLOPT_TIMEOUT_MS, 30000L) ||
+        !setup(CURLOPT_SSL_VERIFYPEER, 1L) || !setup(CURLOPT_SSL_VERIFYHOST, 2L) ||
+        !setup(CURLOPT_FOLLOWLOCATION, 0L) || !setup(CURLOPT_PROTOCOLS_STR, "https") ||
+        !setup(CURLOPT_VERBOSE, 0L) || !setup(CURLOPT_WRITEFUNCTION, &appendBody) ||
         !setup(CURLOPT_WRITEDATA, &response.body)) {
         return transportError(0, "Cannot configure HTTP request");
     }
@@ -117,8 +113,9 @@ auto appendBody(char* data, std::size_t size, std::size_t count, void* context) 
             if (!part || curl_mime_name(part, "File") != CURLE_OK ||
                 curl_mime_filename(part, file.filename.c_str()) != CURLE_OK ||
                 curl_mime_type(part, file.mimeType.c_str()) != CURLE_OK ||
-                curl_mime_data(part, reinterpret_cast<const char*>(file.bytes.data()),
-                               file.bytes.size()) != CURLE_OK) {
+                curl_mime_data(
+                    part, reinterpret_cast<const char*>(file.bytes.data()), file.bytes.size()) !=
+                    CURLE_OK) {
                 return transportError(0, "Cannot configure media upload");
             }
         }
@@ -126,13 +123,11 @@ auto appendBody(char* data, std::size_t size, std::size_t count, void* context) 
             return transportError(0, "Cannot configure multipart POST");
         }
     } else if (request.method == Method::Post) {
-        if (!setup(CURLOPT_POST, 1L) ||
-            !setup(CURLOPT_POSTFIELDS, request.form.c_str()) ||
+        if (!setup(CURLOPT_POST, 1L) || !setup(CURLOPT_POSTFIELDS, request.form.c_str()) ||
             !setup(CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(request.form.size()))) {
             return transportError(0, "Cannot configure POST request");
         }
-    } else if (request.method == Method::Delete &&
-               !setup(CURLOPT_CUSTOMREQUEST, "DELETE")) {
+    } else if (request.method == Method::Delete && !setup(CURLOPT_CUSTOMREQUEST, "DELETE")) {
         return transportError(0, "Cannot configure DELETE request");
     }
     const auto code = curl_easy_perform(handle.get());

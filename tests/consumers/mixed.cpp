@@ -16,9 +16,10 @@ auto headerRoundTrip(const kavenegar::sdk::Client& client) -> kavenegar::sdk::Re
 
 int main()
 {
-    const kavenegar::sdk::Client client{"TEST_KEY",
-        [](const kavenegar::sdk::Request&) -> kavenegar::sdk::TransportResult {
-            return kavenegar::sdk::HttpResponse{200,
+    const kavenegar::sdk::Client client{
+        "TEST_KEY", [](const kavenegar::sdk::Request&) -> kavenegar::sdk::TransportResult {
+            return kavenegar::sdk::HttpResponse{
+                200,
                 R"({"return":{"status":200,"message":"ok"},"entries":{"remaincredit":1,"expiredate":2,"type":"master"}})"};
         }};
     const auto result = headerRoundTrip(client);

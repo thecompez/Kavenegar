@@ -36,9 +36,11 @@ using Prepared = std::expected<transport::Request, model::Error>;
  * @return Owned request or local validation error; no network I/O occurs.
  * @throws std::bad_alloc If allocation fails.
  */
-[[nodiscard]] auto prepare(model::Endpoint endpoint, const model::Parameters& parameters,
-                           std::string_view apiKey,
-                           std::optional<transport::Method> overrideMethod = {}) -> Prepared;
+[[nodiscard]] auto prepare(
+    model::Endpoint endpoint,
+    const model::Parameters& parameters,
+    std::string_view apiKey,
+    std::optional<transport::Method> overrideMethod = {}) -> Prepared;
 
 /**
  * @brief Validates and prepares a bounded multipart media request.

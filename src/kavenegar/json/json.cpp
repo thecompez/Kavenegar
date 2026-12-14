@@ -29,14 +29,24 @@ namespace kavenegar::json {
 struct Node {
     using Array = std::vector<Node>;
     using Object = std::map<std::string, Node, std::less<>>;
-    std::variant<std::monostate, bool, std::int64_t, std::uint64_t, double,
-                 std::string, Array, Object> data;
+    std::variant<
+        std::monostate,
+        bool,
+        std::int64_t,
+        std::uint64_t,
+        double,
+        std::string,
+        Array,
+        Object>
+        data;
 };
 
 namespace {
 
 constexpr std::size_t maxBytes{8 * 1024 * 1024};
+
 constexpr std::size_t maxDepth{64};
+
 constexpr std::size_t maxNodes{100000};
 
 [[nodiscard]] auto isDigit(char ch) noexcept -> bool
@@ -65,7 +75,9 @@ void appendUtf8(std::string& text, std::uint32_t cp)
 
 class Parser final {
 public:
-    explicit Parser(std::string_view text) : m_text{text} {}
+    explicit Parser(std::string_view text) : m_text{text}
+    {
+    }
 
     [[nodiscard]] auto run() -> std::optional<Node>
     {
@@ -153,14 +165,30 @@ private:
                 return std::nullopt;
             }
             switch (m_text[m_pos++]) {
-            case '"': result += '"'; break;
-            case '\\': result += '\\'; break;
-            case '/': result += '/'; break;
-            case 'b': result += '\b'; break;
-            case 'f': result += '\f'; break;
-            case 'n': result += '\n'; break;
-            case 'r': result += '\r'; break;
-            case 't': result += '\t'; break;
+            case '"':
+                result += '"';
+                break;
+            case '\\':
+                result += '\\';
+                break;
+            case '/':
+                result += '/';
+                break;
+            case 'b':
+                result += '\b';
+                break;
+            case 'f':
+                result += '\f';
+                break;
+            case 'n':
+                result += '\n';
+                break;
+            case 'r':
+                result += '\r';
+                break;
+            case 't':
+                result += '\t';
+                break;
             case 'u': {
                 const auto first = hex4();
                 if (!first) {
@@ -322,7 +350,9 @@ private:
 
 }
 
-Value::Value(std::shared_ptr<const Node> node) : m_node{std::move(node)} {}
+Value::Value(std::shared_ptr<const Node> node) : m_node{std::move(node)}
+{
+}
 
 auto Value::type() const noexcept -> Type
 {
@@ -330,14 +360,21 @@ auto Value::type() const noexcept -> Type
         return Type::Null;
     }
     switch (m_node->data.index()) {
-    case 1: return Type::Boolean;
+    case 1:
+        return Type::Boolean;
     case 2:
-    case 3: return Type::Integer;
-    case 4: return Type::Number;
-    case 5: return Type::String;
-    case 6: return Type::Array;
-    case 7: return Type::Object;
-    default: return Type::Null;
+    case 3:
+        return Type::Integer;
+    case 4:
+        return Type::Number;
+    case 5:
+        return Type::String;
+    case 6:
+        return Type::Array;
+    case 7:
+        return Type::Object;
+    default:
+        return Type::Null;
     }
 }
 
@@ -389,7 +426,8 @@ auto Value::asInteger() const noexcept -> std::optional<std::int64_t>
             return *value;
         }
         if (const auto* value = std::get_if<std::uint64_t>(&m_node->data);
-            value && *value <= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+            value &&
+            *value <= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
             return static_cast<std::int64_t>(*value);
         }
     }

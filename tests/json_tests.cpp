@@ -38,7 +38,8 @@ int main()
     using kavenegar::sdk::json::parse;
     using kavenegar::sdk::json::quote;
     using kavenegar::sdk::json::Type;
-    const auto tree = parse(R"({"a":[null,true,false,-9223372036854775808,18446744073709551615,1.25e2,"\u0633\u0644\u0627\u0645 \ud83d\ude00"]})");
+    const auto tree = parse(
+        R"({"a":[null,true,false,-9223372036854775808,18446744073709551615,1.25e2,"\u0633\u0644\u0627\u0645 \ud83d\ude00"]})");
     check(tree.has_value());
     const auto array = tree->get("a");
     check(array && array->size() == 7);
@@ -53,7 +54,28 @@ int main()
     source += '\0';
     const auto escaped = quote(source);
     check(escaped && parse(*escaped)->asString() == source);
-    for (const std::string_view bad : {"", " ", "01", "-", "1.", "1e", "1e+", "+1", "NaN", "1e999", "18446744073709551616", "-9223372036854775809", "[1,]", "{\"x\":1,}", "{\"x\":1,\"\\u0078\":2}", "true false", "\"\\uD800\"", "\"\\uDC00\"", "\"\\uD800\\u0041\"", "\"\\x\"", "\"\n\""}) {
+    for (const std::string_view bad :
+         {"",
+          " ",
+          "01",
+          "-",
+          "1.",
+          "1e",
+          "1e+",
+          "+1",
+          "NaN",
+          "1e999",
+          "18446744073709551616",
+          "-9223372036854775809",
+          "[1,]",
+          "{\"x\":1,}",
+          "{\"x\":1,\"\\u0078\":2}",
+          "true false",
+          "\"\\uD800\"",
+          "\"\\uDC00\"",
+          "\"\\uD800\\u0041\"",
+          "\"\\x\"",
+          "\"\n\""}) {
         check(!parse(bad));
     }
     check(!parse(std::string(66, '[') + "0" + std::string(66, ']')));

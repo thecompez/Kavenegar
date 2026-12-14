@@ -22,6 +22,7 @@ import kavenegar.sdk;
 #endif
 
 namespace {
+
 void check(bool condition)
 {
     if (!condition) {
@@ -34,17 +35,18 @@ int main()
 {
     using kavenegar::sdk::Client;
     using kavenegar::sdk::ErrorKind;
+    using kavenegar::sdk::HttpResponse;
     using kavenegar::sdk::Method;
     using kavenegar::sdk::Request;
-    using kavenegar::sdk::HttpResponse;
     using kavenegar::sdk::TransportResult;
     Request captured;
     int count{};
     const Client client{"TEST_KEY", [&](const Request& request) -> TransportResult {
-        ++count;
-        captured = request;
-        return HttpResponse{200, R"({"return":{"status":200,"message":"ok"},"entries":[]})"};
-    }};
+                            ++count;
+                            captured = request;
+                            return HttpResponse{
+                                200, R"({"return":{"status":200,"message":"ok"},"entries":[]})"};
+                        }};
     check(client.send("09120000000", "سلام &+").has_value());
     check(captured.method == Method::Post);
     check(captured.url.ends_with("/sms/send.json"));
@@ -66,21 +68,21 @@ int main()
     check(!client.status(invalidId));
     check(count == 4);
     const Client bad{"bad/key", [&](const Request&) -> TransportResult {
-        ++count;
-        return HttpResponse{200, {}};
-    }};
+                         ++count;
+                         return HttpResponse{200, {}};
+                     }};
     check(!bad.accountInfo());
     check(count == 4);
     const Client rejected{"TEST_KEY", [](const Request&) -> TransportResult {
-        return HttpResponse{403, "denied"};
-    }};
+                              return HttpResponse{403, "denied"};
+                          }};
     const auto denied = rejected.accountInfo();
     check(!denied && denied.error().kind == ErrorKind::Http && denied.error().code == 403);
     check(denied.error().responseBody == "denied");
-    const Client disconnected{"TEST_KEY", [](const Request&) -> TransportResult {
-        return std::unexpected(kavenegar::sdk::Error{
-            ErrorKind::Transport, 28, "timeout", {}});
-    }};
+    const Client disconnected{
+        "TEST_KEY", [](const Request&) -> TransportResult {
+            return std::unexpected(kavenegar::sdk::Error{ErrorKind::Transport, 28, "timeout", {}});
+        }};
     const auto timeout = disconnected.accountInfo();
     check(!timeout && timeout.error().kind == ErrorKind::Transport);
     std::array<std::int64_t, 500> maxIds;

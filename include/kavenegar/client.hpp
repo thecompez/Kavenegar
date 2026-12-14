@@ -141,9 +141,11 @@ public:
      * @return Validated envelope or error; success does not guarantee delivery.
      * @warning Sending can incur charges; do not blindly retry ambiguous failures.
      */
-    [[nodiscard]] auto send(std::string_view receptor, std::string_view message,
-                            const SendOptions& options = {}, Method method = Method::Post) const
-        -> Result;
+    [[nodiscard]] auto send(
+        std::string_view receptor,
+        std::string_view message,
+        const SendOptions& options = {},
+        Method method = Method::Post) const -> Result;
 
     /**
      * @brief Sends up to 200 different messages via JSON arrays in form fields.
@@ -152,8 +154,8 @@ public:
      * @return Owned validated envelope or recoverable error (see ErrorKind).
      * @warning Sending can incur charges; no automatic retry is performed.
      */
-    [[nodiscard]] auto sendArray(std::span<const Sms> messages,
-                                 const BatchOptions& options = {}) const -> Result;
+    [[nodiscard]] auto sendArray(std::span<const Sms> messages, const BatchOptions& options = {})
+        const -> Result;
 
     /**
      * @brief Sends an OTP using an existing verification template.
@@ -164,9 +166,11 @@ public:
      * @return Owned validated envelope or recoverable error (see ErrorKind).
      * @warning Tokens and recipient data are sensitive.
      */
-    [[nodiscard]] auto verify(std::string_view receptor, std::string_view token,
-                              std::string_view templateName,
-                              const VerifyOptions& options = {}) const -> Result;
+    [[nodiscard]] auto verify(
+        std::string_view receptor,
+        std::string_view token,
+        std::string_view templateName,
+        const VerifyOptions& options = {}) const -> Result;
 
     /**
      * @brief Retrieves delivery status for 1–500 positive message IDs.
@@ -371,8 +375,10 @@ public:
     [[nodiscard]] auto uploadMedia(Upload upload) const -> Result;
 
 private:
-    [[nodiscard]] auto execute(Endpoint endpoint, const Parameters& parameters,
-                               std::optional<Method> method = {}) const -> Result;
+    [[nodiscard]] auto execute(
+        Endpoint endpoint,
+        const Parameters& parameters,
+        std::optional<Method> method = {}) const -> Result;
 
     std::string m_apiKey;
     Transport m_transport;

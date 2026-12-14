@@ -29,18 +29,29 @@ import kavenegar.compat;
 
 namespace kavenegar::codec {
 
-using model::ErrorKind;
-using model::Error;
-using model::JsonValue;
-using model::JsonType;
-using model::Response;
-using model::Result;
-using model::Parameters;
-using model::SendOptions;
-using model::BatchOptions;
-using model::VerifyOptions;
-using model::Message;
 using model::Account;
+
+using model::BatchOptions;
+
+using model::Error;
+
+using model::ErrorKind;
+
+using model::JsonType;
+
+using model::JsonValue;
+
+using model::Message;
+
+using model::Parameters;
+
+using model::Response;
+
+using model::Result;
+
+using model::SendOptions;
+
+using model::VerifyOptions;
 
 namespace {
 
@@ -69,11 +80,11 @@ consteval auto wireName(std::meta::info member) -> std::string_view
 }
 
 /** @brief Rejects ambiguous or empty wire names before runtime. */
-template<class T>
+template <class T>
 consteval auto uniqueWireNames() -> bool
 {
-    const auto members = std::meta::nonstatic_data_members_of(
-        ^^T, std::meta::access_context::unprivileged());
+    const auto members =
+        std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::unprivileged());
     for (std::size_t left{}; left < members.size(); ++left) {
         if (wireName(members[left]).empty()) {
             return false;
@@ -92,18 +103,18 @@ consteval auto uniqueWireNames() -> bool
     return {ErrorKind::Protocol, status, std::move(message), std::move(body), {}};
 }
 
-template<class T>
+template <class T>
 struct OptionalTraits {
     static constexpr bool isOptional{false};
 };
 
-template<class T>
+template <class T>
 struct OptionalTraits<std::optional<T>> {
     static constexpr bool isOptional{true};
     using Value = T;
 };
 
-template<class T>
+template <class T>
 [[nodiscard]] auto readScalar(const JsonValue& value, std::string_view field)
     -> std::expected<T, Error>
 {
@@ -122,7 +133,7 @@ template<class T>
 }
 
 /** @brief Decodes one aggregate, preserving absent optional fields. */
-template<class T>
+template <class T>
 [[nodiscard]] auto decodeRecord(const JsonValue& object) -> std::expected<T, Error>
 {
     static_assert(uniqueWireNames<T>(), "Duplicate reflected response field names");
@@ -130,8 +141,10 @@ template<class T>
         return std::unexpected(protocol("Expected a JSON object"));
     }
     T result{};
-    template for (constexpr auto member : std::define_static_array(
-        std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::unprivileged()))) {
+    template for (constexpr auto member :
+                  std::define_static_array(std::meta::nonstatic_data_members_of(
+                      ^^T, std::meta::access_context::unprivileged())))
+    {
         constexpr auto key = wireName(member);
         using Field = std::remove_cvref_t<decltype(result.[:member:])>;
         const auto value = object.get(key);
@@ -157,7 +170,7 @@ template<class T>
     return result;
 }
 
-template<class T>
+template <class T>
 auto appendField(Parameters& fields, std::string_view name, const std::optional<T>& value) -> void
 {
     if (!value) {
@@ -172,7 +185,7 @@ auto appendField(Parameters& fields, std::string_view name, const std::optional<
     }
 }
 
-template<std::integral T>
+template <std::integral T>
 auto appendField(Parameters& fields, std::string_view name, const std::vector<T>& values) -> void
 {
     if (values.empty()) {
@@ -190,12 +203,14 @@ auto appendField(Parameters& fields, std::string_view name, const std::vector<T>
 }
 
 /** @brief Serializes present options using reflected protocol names. */
-template<class T>
+template <class T>
 auto appendRecord(Parameters& fields, const T& options) -> void
 {
     static_assert(uniqueWireNames<T>(), "Duplicate reflected request field names");
-    template for (constexpr auto member : std::define_static_array(
-        std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::unprivileged()))) {
+    template for (constexpr auto member :
+                  std::define_static_array(std::meta::nonstatic_data_members_of(
+                      ^^T, std::meta::access_context::unprivileged())))
+    {
         appendField(fields, wireName(member), options.[:member:]);
     }
 }
@@ -211,24 +226,33 @@ auto decodeEnvelope(transport::TransportResult result) -> Result
     const auto root = json::parse(http.body);
     const auto envelope = root ? root->get("return") : std::nullopt;
     const auto decoded = envelope ? decodeRecord<ApiEnvelope>(*envelope)
-        : std::expected<ApiEnvelope, Error>{std::unexpected(protocol("Missing response envelope"))};
-    const auto status = decoded && decoded->status >= 0 &&
-        decoded->status <= std::numeric_limits<int>::max()
-        ? std::optional{static_cast<int>(decoded->status)} : std::nullopt;
+                                  : std::expected<ApiEnvelope, Error>{
+                                        std::unexpected(protocol("Missing response envelope"))};
+    const auto status =
+        decoded && decoded->status >= 0 && decoded->status <= std::numeric_limits<int>::max()
+            ? std::optional{static_cast<int>(decoded->status)}
+            : std::nullopt;
     if (http.status != 200) {
-        return std::unexpected(Error{ErrorKind::Http, http.status,
+        return std::unexpected(Error{
+            ErrorKind::Http,
+            http.status,
             decoded ? decoded->message : "Kavenegar returned a non-200 HTTP status",
-            std::move(http.body), status});
+            std::move(http.body),
+            status});
     }
     if (!status) {
-        return std::unexpected(protocol("Malformed Kavenegar response envelope", http.status,
-                                        std::move(http.body)));
+        return std::unexpected(
+            protocol("Malformed Kavenegar response envelope", http.status, std::move(http.body)));
     }
     if (*status != 200) {
-        return std::unexpected(Error{ErrorKind::Api, *status, decoded->message,
-                                     std::move(http.body), status});
+        return std::unexpected(
+            Error{ErrorKind::Api, *status, decoded->message, std::move(http.body), status});
     }
-    return Response{http.status, std::move(http.body), *status, decoded->message,
+    return Response{
+        http.status,
+        std::move(http.body),
+        *status,
+        decoded->message,
         root->get("entries").value_or(JsonValue{}),
         root->get("metadata").value_or(JsonValue{})};
 }

@@ -21,10 +21,14 @@ export module kavenegar.json;
 
 export namespace kavenegar::json {
 
-using ::kavenegar::json::Type;
-using ::kavenegar::json::Value;
 using ::kavenegar::json::parse;
-using ::kavenegar::json::validUtf8;
+
 using ::kavenegar::json::quote;
+
+using ::kavenegar::json::Type;
+
+using ::kavenegar::json::validUtf8;
+
+using ::kavenegar::json::Value;
 
 }

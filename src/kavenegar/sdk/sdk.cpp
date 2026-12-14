@@ -45,7 +45,7 @@ namespace {
     return joined;
 }
 
-template<class Range, class Formatter>
+template <class Range, class Formatter>
 [[nodiscard]] auto jsonArray(const Range& values, Formatter format) -> std::string
 {
     std::string result{"["};
@@ -65,12 +65,12 @@ template<class Range, class Formatter>
 
 Client::Client(std::string apiKey, Transport exchange)
     : m_apiKey{std::move(apiKey)},
-      m_transport{exchange ? std::move(exchange) : Transport{kavenegar::transport::curlTransport}}
+      m_transport(exchange ? std::move(exchange) : Transport{kavenegar::transport::curlTransport})
 {
 }
 
-auto Client::execute(Endpoint endpoint, const Parameters& parameters,
-                     std::optional<Method> method) const -> Result
+auto Client::execute(Endpoint endpoint, const Parameters& parameters, std::optional<Method> method)
+    const -> Result
 {
     auto request = rest::prepare(endpoint, parameters, m_apiKey, method);
     if (!request) {
@@ -84,8 +84,11 @@ auto Client::invoke(Endpoint endpoint, const Parameters& parameters) const -> Re
     return execute(endpoint, parameters);
 }
 
-auto Client::send(std::string_view receptor, std::string_view message,
-                  const SendOptions& options, Method method) const -> Result
+auto Client::send(
+    std::string_view receptor,
+    std::string_view message,
+    const SendOptions& options,
+    Method method) const -> Result
 {
     Parameters fields{{"receptor", std::string{receptor}}, {"message", std::string{message}}};
     codec::appendOptions(fields, options);
@@ -95,29 +98,51 @@ auto Client::send(std::string_view receptor, std::string_view message,
 auto Client::sendArray(std::span<const Sms> messages, const BatchOptions& options) const -> Result
 {
     if (messages.empty() || messages.size() > 200 ||
-        std::ranges::any_of(messages, [](const auto& sms) {
-            return sms.receptor.empty() || sms.sender.empty() || sms.message.empty() ||
-                   sms.receptor.find(',') != std::string::npos ||
-                   !json::validUtf8(sms.receptor) || !json::validUtf8(sms.sender) ||
-                   !json::validUtf8(sms.message);
-        }) || (!options.types.empty() && options.types.size() != messages.size()) ||
+        std::ranges::any_of(
+            messages,
+            [](const auto& sms) {
+                return sms.receptor.empty() || sms.sender.empty() || sms.message.empty() ||
+                       sms.receptor.find(',') != std::string::npos ||
+                       !json::validUtf8(sms.receptor) || !json::validUtf8(sms.sender) ||
+                       !json::validUtf8(sms.message);
+            }) ||
+        (!options.types.empty() && options.types.size() != messages.size()) ||
         (!options.localMessageIds.empty() && options.localMessageIds.size() != messages.size()) ||
-        std::ranges::any_of(options.localMessageIds, [](auto id) { return id <= 0; })) {
+        std::ranges::any_of(options.localMessageIds, [](auto id) {
+            return id <= 0;
+        })) {
         return invalid("Invalid SMS batch or mismatched parallel arrays");
     }
     Parameters fields{
-        {"receptor", jsonArray(messages, [](const auto& sms) { return json::quote(sms.receptor).value_or(""); })},
-        {"sender", jsonArray(messages, [](const auto& sms) { return json::quote(sms.sender).value_or(""); })},
-        {"message", jsonArray(messages, [](const auto& sms) { return json::quote(sms.message).value_or(""); })}};
+        {"receptor",
+         jsonArray(
+             messages,
+             [](const auto& sms) {
+                 return json::quote(sms.receptor).value_or("");
+             })},
+        {"sender",
+         jsonArray(
+             messages,
+             [](const auto& sms) {
+                 return json::quote(sms.sender).value_or("");
+             })},
+        {"message", jsonArray(messages, [](const auto& sms) {
+             return json::quote(sms.message).value_or("");
+         })}};
     codec::appendOptions(fields, options);
     return invoke(Endpoint::SendArray, fields);
 }
 
-auto Client::verify(std::string_view receptor, std::string_view token,
-                    std::string_view templateName, const VerifyOptions& options) const -> Result
+auto Client::verify(
+    std::string_view receptor,
+    std::string_view token,
+    std::string_view templateName,
+    const VerifyOptions& options) const -> Result
 {
-    Parameters fields{{"receptor", std::string{receptor}}, {"token", std::string{token}},
-                      {"template", std::string{templateName}}};
+    Parameters fields{
+        {"receptor", std::string{receptor}},
+        {"token", std::string{token}},
+        {"template", std::string{templateName}}};
     codec::appendOptions(fields, options);
     return invoke(Endpoint::VerifyLookup, fields);
 }
@@ -125,25 +150,25 @@ auto Client::verify(std::string_view receptor, std::string_view token,
 auto Client::status(std::span<const std::int64_t> ids) const -> Result
 {
     return ids.size() <= 500 ? invoke(Endpoint::Status, {{"messageid", joinIds(ids)}})
-                            : invalid("Too many message IDs");
+                             : invalid("Too many message IDs");
 }
 
 auto Client::statusByLocalId(std::span<const std::int64_t> ids) const -> Result
 {
     return ids.size() <= 500 ? invoke(Endpoint::StatusByLocalId, {{"localid", joinIds(ids)}})
-                            : invalid("Too many local IDs");
+                             : invalid("Too many local IDs");
 }
 
 auto Client::select(std::span<const std::int64_t> ids) const -> Result
 {
     return ids.size() <= 500 ? invoke(Endpoint::Select, {{"messageid", joinIds(ids)}})
-                            : invalid("Too many message IDs");
+                             : invalid("Too many message IDs");
 }
 
 auto Client::cancel(std::span<const std::int64_t> ids) const -> Result
 {
     return ids.size() <= 500 ? invoke(Endpoint::Cancel, {{"messageid", joinIds(ids)}})
-                            : invalid("Too many message IDs");
+                             : invalid("Too many message IDs");
 }
 
 auto Client::accountInfo() const -> Result
@@ -265,6 +290,7 @@ auto Client::getDate(const Parameters& parameters) const -> Result
 {
     return invoke(Endpoint::GetDate, parameters);
 }
+
 auto Client::uploadMedia(Upload upload) const -> Result
 {
     auto request = rest::prepareUpload(std::move(upload), m_apiKey);

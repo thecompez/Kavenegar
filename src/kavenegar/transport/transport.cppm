@@ -23,12 +23,18 @@ export import kavenegar.model;
 
 export namespace kavenegar::transport {
 
-using ::kavenegar::transport::Upload;
-using ::kavenegar::transport::Method;
-using ::kavenegar::transport::Request;
-using ::kavenegar::transport::HttpResponse;
-using ::kavenegar::transport::TransportResult;
-using ::kavenegar::transport::Transport;
 using ::kavenegar::transport::curlTransport;
+
+using ::kavenegar::transport::HttpResponse;
+
+using ::kavenegar::transport::Method;
+
+using ::kavenegar::transport::Request;
+
+using ::kavenegar::transport::Transport;
+
+using ::kavenegar::transport::TransportResult;
+
+using ::kavenegar::transport::Upload;
 
 }
