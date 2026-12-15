@@ -218,3 +218,7 @@ Exact source revision 74ba01929a88adaf15032256f1da91c86a5a71cf, [CI 49473853073]
 ## Documentation convention and bilingual guides
 
 Owner-approved migration to declaration-only aligned Doxygen blocks, no standalone SPDX comment and no .cpp file header. LICENSE is unchanged. Public API documentation is retained; .hpp/.cppm metadata and actual Doxygen alias are verified by existing architecture, formatting and documentation gates. English and Persian user guides describe the same SDK contracts. Pending verification at the new source revision; no new product feature claimed.
+
+### Accepted documentation update
+
+Exact input a06b12e15af4d0be15d3cd9691d43f3d18229359, CI [49476100180](https://github.com/thecompez/Kavenegar/actions/runs/49476100180): all three jobs passed, including 68 CTest cases, six negative package checks, Doxygen and source layout. Authority 6ef9d986dc1202b65e89af5bb1f1462e41bada4d CI 49475727073 passed all nine jobs and knowledge_contract. 11 declaration files use the aligned convention; 14 .cpp file headers removed. Original MIT LICENSE unchanged. All 32 REST route/method pairs match between the English and Persian guides, local links checked, no trailing whitespace in the diff. Snippets are explanatory; existing executable examples are tested, live requests are not. Promote the authority lock after these gates. Final metadata-only commit changes no executable or Doxygen inputs. Repository default-branch administration remains outside the current connector.

@@ -76,3 +76,5 @@ owner repository and ancestry. No cross-toolchain C++ binary claim.
 ## Declaration documentation convention
 
 2147df30c98d4d170524b4ddcbbf8a49505e03f2 -> 6ef9d986dc1202b65e89af5bb1f1462e41bada4d. SYN-031/032 now require aligned declaration-only Doxygen documentation and prohibit repeated .cpp/SPDX boilerplate, while preserving required notices. Owner explicitly approved this migration. Kavenegar's LICENSE is unchanged and installed; no third-party notice is removed. Pending qualification against the revised authority before promotion.
+
+Accepted: upstream CI 49475727073 (9/9, knowledge_contract passed); SDK CI 49476100180 (3/3 at a06b12e). Promote the lock. No policy exception.

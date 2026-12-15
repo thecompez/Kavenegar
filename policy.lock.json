@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "thecompez/ai-for-modern-cpp",
-  "revision": "2147df30c98d4d170524b4ddcbbf8a49505e03f2",
+  "revision": "6ef9d986dc1202b65e89af5bb1f1462e41bada4d",
   "selectors": [
     "MOD-015:MOD-030",
     "BLD-020:BLD-026",
