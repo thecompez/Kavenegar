@@ -7,6 +7,7 @@ if(NOT KAVENEGAR_LIBSTDCXX_ABI)
     message(FATAL_ERROR "Kavenegar requires the default libstdc++ C++11 ABI (_GLIBCXX_USE_CXX11_ABI=1).")
 endif()
 find_package(CURL 7.85 REQUIRED)
+include(cmake/RequireCurlLink.cmake)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -48,11 +49,8 @@ target_sources(kavenegar
     PUBLIC FILE_SET CXX_MODULES FILES ${public_modules}
     PRIVATE FILE_SET internal_modules TYPE CXX_MODULES FILES ${private_modules}
     PRIVATE ${implementations})
-# The wrapper target requires the same explicit module discovery as Sdk.
-add_library(kavenegar_headers INTERFACE)
-add_library(Kavenegar::Headers ALIAS kavenegar_headers)
-set_target_properties(kavenegar_headers PROPERTIES EXPORT_NAME Headers)
-target_link_libraries(kavenegar_headers INTERFACE Kavenegar::Sdk)
+# Both names refer directly to the same module provider; no interface hop.
+add_library(Kavenegar::Headers ALIAS kavenegar)
 
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/include" PREFIX "Public Import Headers"
     FILES ${public_headers})
@@ -60,7 +58,7 @@ source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "SDK Sources"
     FILES ${public_modules} ${private_modules} ${implementations})
 
 set(package_directory "${CMAKE_INSTALL_LIBDIR}/cmake/Kavenegar")
-install(TARGETS kavenegar kavenegar_headers EXPORT KavenegarTargets
+install(TARGETS kavenegar EXPORT KavenegarTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     FILE_SET public_headers DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILE_SET CXX_MODULES DESTINATION "${CMAKE_INSTALL_DATADIR}/kavenegar/modules")
@@ -72,7 +70,7 @@ configure_package_config_file(cmake/KavenegarConfig.cmake.in
     INSTALL_DESTINATION "${package_directory}")
 write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfigVersion.cmake"
     VERSION "${PROJECT_VERSION}" COMPATIBILITY ExactVersion)
-install(FILES cmake/RequirePublicAbi.cmake
+install(FILES cmake/RequirePublicAbi.cmake cmake/RequireCurlLink.cmake
     "${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/KavenegarConfigVersion.cmake"
     DESTINATION "${package_directory}")
@@ -101,4 +99,9 @@ if(BUILD_TESTING)
             CXX_EXTENSIONS OFF CXX_SCAN_FOR_MODULES ON)
         add_test(NAME kavenegar_${test} COMMAND kavenegar_${test}_tests)
     endforeach()
+endif()
+
+option(KAVENEGAR_BUILD_EXAMPLES "Build usage examples" ${BUILD_TESTING})
+if(KAVENEGAR_BUILD_EXAMPLES)
+    add_subdirectory(examples)
 endif()

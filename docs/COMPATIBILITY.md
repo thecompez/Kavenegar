@@ -16,15 +16,15 @@ CI 49383633171. That failure is preserved as evidence. The four wrappers are
 restored at the owner's request with an explicit direct-import prerequisite
 in each consuming TU. This prerequisite is not module-free header support.
 The direct import exposes the same entities as the wrapper; repeated includes
-are guarded. Independent installed consumers verify the supported forms;
+are guarded. Independent installed consumers exercise the supported forms;
 include-only discovery remains unqualified. Independently textual C++26
 consumers may use the previous 1.0.0 branch.
 
 The four public named modules own declarations; JSON, transport and Client
 definitions reside in their owning implementation units. REST and codec
 remain private native modules. No compatibility bridge or duplicated public
-declaration is used. One static archive owns implementation and the Headers
-interface target only links Sdk. The public module closure and four guarded
+declaration is used. One static archive owns implementation and Headers
+is a direct alias of Sdk. The public module closure and four guarded
 headers are installed. Private modules are not installed.
 
 Package version 2.0.0 distinguishes the changed declaration attachment and

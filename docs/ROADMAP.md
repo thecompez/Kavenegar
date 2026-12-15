@@ -65,3 +65,11 @@ migration; do not convert them into accepted scope or release claims.
 
 Historical LIB/HYG evidence remains on 16e2dc6; it does not qualify the native
 candidate. Native acceptance 0/3 pending CI. No release or merge implied.
+
+## Finalization
+
+| ID | Scope | State |
+|---|---|---|
+| FIN-01 | Direct module-provider alias; header and native installed consumer verification | Candidate |
+| FIN-02 | Offline and opt-in live examples; independent example build | Candidate |
+| FIN-03 | Dependency link probe and new authority 21534aa | Candidate |

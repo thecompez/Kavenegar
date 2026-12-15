@@ -51,6 +51,14 @@ foreach(mode IN ITEMS modules wrappers multi-tu)
     run("${CMAKE_COMMAND}" --build "${work}/${mode}" --parallel 2)
     run("${CMAKE_CTEST_COMMAND}" --test-dir "${work}/${mode}" --output-on-failure --no-tests=error)
 endforeach()
+# Build the published examples as a separate consumer of the relocated package.
+file(COPY "${ROOT}/examples/" DESTINATION "${work}/examples-source")
+run("${CMAKE_COMMAND}" -S "${work}/examples-source" -B "${work}/examples" -G Ninja
+    "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}"
+    "-DCMAKE_PREFIX_PATH=${work}/relocated"
+    -DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF -DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF)
+run("${CMAKE_COMMAND}" --build "${work}/examples" --parallel 2)
+run("${CMAKE_CTEST_COMMAND}" --test-dir "${work}/examples" --output-on-failure --no-tests=error)
 # Negative package discovery: a non-advertised exact version must be rejected.
 file(MAKE_DIRECTORY "${work}/negative")
 file(WRITE "${work}/negative/CMakeLists.txt"

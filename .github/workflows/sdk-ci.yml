@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: thecompez/ai-for-modern-cpp
-          ref: 18a1ad26374e67b23c104d8b88c95273bbc86c03
+          ref: 21534aaec0063af4a8eb5efe502a98a7835a6dc3
           path: out/authority
           persist-credentials: false
       - name: Build pinned source audit tool
@@ -72,11 +72,11 @@ jobs:
         run: |
           git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r clang-format-18 -i
           git diff --check
-          git diff --no-color --no-ext-diff -- src include tests
-          git diff --exit-code -- src include tests >/dev/null
+          git diff --no-color --no-ext-diff -- src include tests examples
+          git diff --exit-code -- src include tests examples >/dev/null
       - name: Check structured source layout
         if: always()
         shell: bash
         run: |
-          git restore -- src include tests
+          git restore -- src include tests examples
           git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 -r out/source-audit/aimcpp_source_audit layout

@@ -108,3 +108,10 @@ both require module scanning. Direct import alone is preferred for new code.
 Include-only consumption without a direct import is not qualified. The previous
 independently textual C++26 package remains on `modernize/cpp26-sdk`.
 Rebuild all consumers and do not mix 1.0.0 and 2.0.0 binaries.
+
+## Usage examples
+
+See [examples/README.md](examples/README.md). Examples build with tests by default;
+set `-DKAVENEGAR_BUILD_EXAMPLES=ON` explicitly to enable them. The offline example
+uses a fake transport and never contacts the service. Live commands require an API
+key in the environment and explicit confirmation for chargeable requests.

@@ -28,6 +28,7 @@ endforeach()
 
 include(CMakeFindDependencyMacro)
 find_dependency(CURL 7.85)
+include("${CMAKE_CURRENT_LIST_DIR}/RequireCurlLink.cmake")
 
 # Native package requires module dependency scanning.
 if(CMAKE_VERSION VERSION_LESS "4.4" OR NOT CMAKE_GENERATOR MATCHES "^Ninja")
@@ -36,6 +37,9 @@ if(CMAKE_VERSION VERSION_LESS "4.4" OR NOT CMAKE_GENERATOR MATCHES "^Ninja")
     return()
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/KavenegarTargets.cmake")
+if(NOT TARGET Kavenegar::Headers)
+    add_library(Kavenegar::Headers ALIAS Kavenegar::Sdk)
+endif()
 set(Kavenegar_Modules_FOUND TRUE)
 set(Kavenegar_Headers_FOUND TRUE)
 check_required_components(Kavenegar)

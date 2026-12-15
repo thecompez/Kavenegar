@@ -162,3 +162,15 @@ require an explicit import before the include on GCC/CMake; test all four
 installed wrappers, double inclusion, regression parity and mixed TUs.
 Do not claim include-only or independently textual support for 2.0.0.
 The old 1.0.0 branch and policy lock remain unchanged. Fresh CI required.
+
+## Finalization checkpoint
+
+b15a239 / CI 49385227000: producer builds/tests and native installed consumers
+passed; wrapper consumers failed because no module BMI provider was scheduled
+through the intermediate Headers INTERFACE target. Replace it with a direct
+alias of the installed Sdk target and rerun all consumer modes. Include-only
+consumption is not claimed. New examples execute only mock calls in CI; live
+operations require explicit operator confirmation. Latest authority 21534aa adds
+BLD-024–026 and VER-021; libcurl is a compatible installed C package via
+CURL::libcurl with a representative executable link probe, not a C++ ABI guarantee.
+No dependency source integration or new package manager. Pending lock until CI passes.
