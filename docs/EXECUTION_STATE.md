@@ -193,3 +193,16 @@ direct descendant of 18a1ad2. Native policy CLI migration not run locally.
 No policy exceptions. Final documentation clarifies header discovery and records
 the verified provider; rerun CI for corrected Doxygen inputs and include-only
 peer TU before claiming exact final-tree success.
+
+### Final acceptance
+
+Exact final executable/documentation input revision fabae2115f12c1044e88988cf7d8ba391b04eb24 was requalified by
+[CI 49470639151](https://github.com/thecompez/Kavenegar/actions/runs/49470639151):
+Debug, Release and source-layout all succeeded. The mixed consumer's peer TU
+now uses only #include; both producer configurations and all 66 CTest cases,
+six negative package checks, Doxygen, formatter and pinned source audit passed.
+Authority lock active at 21534aaec0063af4a8eb5efe502a98a7835a6dc3.
+NAT-01–03 and FIN-01–03 are verified; no remaining eligible package in this
+scope. Final checkpoint update changes only Markdown records. No merge,
+tag, release or live service call performed. The qualified matrix is not
+universal ABI/platform, live API, or full unrelated policy qualification.

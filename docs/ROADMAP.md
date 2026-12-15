@@ -80,3 +80,8 @@ acceptance remains separate. [V4 CI](https://github.com/thecompez/Kavenegar/acti
 passed 66/66 CTest cases and six expected-failure package checks. No further
 approved tracked package remains; platform qualification, live service, fuzzing,
 additional dedicated DTOs and release publication are not claimed complete.
+
+Final exact-input requalification: [fabae21](https://github.com/thecompez/Kavenegar/commit/fabae2115f12c1044e88988cf7d8ba391b04eb24)
+/ [CI 49470639151](https://github.com/thecompez/Kavenegar/actions/runs/49470639151),
+all three jobs successful. The mixed peer uses the include-only public wrapper.
+Final checkpoint is metadata-only; acceptance remains 6/6.
