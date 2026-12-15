@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/json/json.cpp
+ * @file src/json/json.cpp
  * @brief Bounded native JSON parser and Unicode string encoding.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

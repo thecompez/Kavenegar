@@ -1,7 +1,7 @@
 # REST API contracts
 
 All public operations use one native module-owned implementation through
-`import kavenegar.sdk;`. The optional `#include <kavenegar/client.hpp>` wrapper works without a separate
+`import kavenegar;` (or the existing `import kavenegar.sdk;`). The optional `#include <kavenegar/client.hpp>` wrapper works without a separate
 import on the qualified GCC/CMake toolchain, with module scanning enabled.
 See [consumer compatibility](COMPATIBILITY.md).
 

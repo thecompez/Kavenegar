@@ -26,7 +26,7 @@ file(GLOB_RECURSE installed_headers RELATIVE "${work}/relocated" "${work}/reloca
 file(GLOB_RECURSE installed_modules RELATIVE "${work}/relocated" "${work}/relocated/*.cppm")
 list(LENGTH installed_headers header_count)
 list(LENGTH installed_modules module_count)
-if(NOT header_count EQUAL 4 OR NOT module_count EQUAL 4)
+if(NOT header_count EQUAL 4 OR NOT module_count EQUAL 5)
     message(FATAL_ERROR "Unexpected installed header/module count: ${installed_headers}; ${installed_modules}")
 endif()
 foreach(path IN LISTS installed_modules)

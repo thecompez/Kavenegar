@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/transport/transport.cppm
+ * @file src/transport/transport.cppm
  * @brief Raw HTTP exchange contracts and injectable synchronous transport.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

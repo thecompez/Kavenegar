@@ -46,6 +46,13 @@ else()
         target_link_libraries(consumer_${test} PRIVATE ${sdk})
         add_test(NAME consumer_${test} COMMAND consumer_${test})
     endforeach()
+    if(MODE STREQUAL "modules")
+        file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/facade.cpp"
+            "import kavenegar;\nint main() { kavenegar::sdk::Client client{\"TEST_KEY\"}; }\n")
+        add_executable(alone_facade "${CMAKE_CURRENT_BINARY_DIR}/facade.cpp")
+        target_link_libraries(alone_facade PRIVATE ${sdk})
+        add_test(NAME alone_facade COMMAND alone_facade)
+    endif()
     # Each public module is exercised alone, without source-tree include paths.
     foreach(surface IN ITEMS client model transport json)
         set(header "${surface}")

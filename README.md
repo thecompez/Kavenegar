@@ -18,7 +18,7 @@ ctest --test-dir out/debug --output-on-failure --no-tests=error
 ```
 
 Source integration: `add_subdirectory(Kavenegar)`, link `Kavenegar::Sdk`, and
-`import kavenegar.sdk;`.
+`import kavenegar;`.
 
 Installed static package (2.0.0 native ownership; qualified on GCC 16.2.0 / CMake 4.4.5 / Linux x86-64):
 
@@ -38,7 +38,7 @@ BMIs. See [consumer compatibility](docs/COMPATIBILITY.md) for limitations.
 ```cpp
 #include <cstdlib>
 
-import kavenegar.sdk;
+import kavenegar;
 
 int main()
 {
@@ -57,8 +57,13 @@ int main()
 
 ## Architecture
 
+The root facade `kavenegar` re-exports `kavenegar.sdk`; existing imports and
+public include paths remain supported. Sources are grouped by responsibility
+under `src/`, with the Client owner in `src/core/`.
+
 ```text
-kavenegar.sdk (owns Client; re-exports model and transport)
+kavenegar (root facade)
+  -> kavenegar.sdk (owns Client; re-exports model and transport)
   -> kavenegar.model (owns DTOs and reflected route schemas)
   -> kavenegar.transport (owns injectable HTTPS contract)
        -> kavenegar.model -> kavenegar.json (owns Value)
@@ -94,7 +99,7 @@ The repository's source organization is described in [engineering](docs/ENGINEER
 ## Import-based headers
 
 The four headers in `include/kavenegar/` contain only guarded imports. With
-the qualified GCC 16.2 / CMake 4.4 toolchain, use either `import kavenegar.sdk;`
+the qualified GCC 16.2 / CMake 4.4 toolchain, use either `import kavenegar;`
 or ordinary include syntax:
 
 ```cpp

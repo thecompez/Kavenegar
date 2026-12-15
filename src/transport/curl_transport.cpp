@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/transport/curl_transport.cpp
+ * @file src/transport/curl_transport.cpp
  * @brief RAII-based libcurl HTTPS transport implementation.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

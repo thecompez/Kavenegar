@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/rest/rest.cpp
+ * @file src/rest/rest.cpp
  * @brief Compile-time route materialization, request validation, and form encoding.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

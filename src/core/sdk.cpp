@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/sdk/sdk.cpp
+ * @file src/core/sdk.cpp
  * @brief Client orchestration and operation-specific request construction.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

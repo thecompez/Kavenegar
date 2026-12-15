@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/sdk/sdk.cppm
+ * @file src/core/sdk.cppm
  * @brief Public client facade and operation contracts.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

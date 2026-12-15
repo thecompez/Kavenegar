@@ -56,3 +56,5 @@ auto main() -> int
 No network is needed: the empty key is rejected locally. Find the Headers
 component and link `Kavenegar::Headers`. The qualified GCC/CMake configuration
 discovers the guarded import itself. C++26 and module scanning remain required.
+
+Examples use `import kavenegar;`; the original `import kavenegar.sdk;` and all four include paths remain available.

@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/model/model.cppm
+ * @file src/model/model.cppm
  * @brief Domain records, service error contracts, and reflected REST schemas.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

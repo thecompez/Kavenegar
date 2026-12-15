@@ -3,7 +3,7 @@ PROJECT_NUMBER         = "@PROJECT_VERSION@"
 PROJECT_BRIEF          = "Module-first C++ SDK for Kavenegar REST API"
 OUTPUT_DIRECTORY       = "@CMAKE_CURRENT_BINARY_DIR@/docs"
 INPUT                  = "@CMAKE_CURRENT_SOURCE_DIR@/include/kavenegar" \
-                         "@CMAKE_CURRENT_SOURCE_DIR@/src/kavenegar" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/src" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/docs/mainpage.dox"
 FILE_PATTERNS          = *.hpp *.cppm *.dox
 EXTENSION_MAPPING      = cppm=C++

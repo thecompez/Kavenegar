@@ -1,7 +1,7 @@
 /**
  * @mainpage Kavenegar C++26 SDK
  *
- * Import `kavenegar.sdk` and link the CMake target `Kavenegar::Sdk`.
+ * Import `kavenegar` (or `kavenegar.sdk`) and link the CMake target `Kavenegar::Sdk`.
  *
  * @section overview Architecture
  * The public facade coordinates a bounded native JSON parser, passive domain

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "repository": "thecompez/ai-for-modern-cpp",
+  "revision": "2147df30c98d4d170524b4ddcbbf8a49505e03f2",
+  "selectors": [
+    "MOD-015:MOD-030",
+    "BLD-020:BLD-026",
+    "VER-019:VER-021",
+    "SYN-024:SYN-032",
+    "API-001:API-002",
+    "ARC-007",
+    "EFF-011:EFF-012",
+    "EXE-009:EXE-010",
+    "VER-007"
+  ],
+  "exceptions": []
+}

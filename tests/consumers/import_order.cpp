@@ -16,6 +16,7 @@ import kavenegar.transport;
 using ModelResponse = kavenegar::model::Response;
 
 import kavenegar.sdk;
+import kavenegar;
 
 static_assert(std::same_as<ModelResponse, kavenegar::sdk::Response>);
 

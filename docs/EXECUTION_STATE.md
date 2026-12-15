@@ -206,3 +206,7 @@ NAT-01–03 and FIN-01–03 are verified; no remaining eligible package in this
 scope. Final checkpoint update changes only Markdown records. No merge,
 tag, release or live service call performed. The qualified matrix is not
 universal ABI/platform, live API, or full unrelated policy qualification.
+
+## Layout and consolidation checkpoint
+
+Base ffc8c998dea867b57092bbe5f6d446a8e11da04f; target authority 2147df30c98d4d170524b4ddcbbf8a49505e03f2 (merged upstream PR 7, CI 49471778281 passed 9/9). The source layout change is user-approved. The preceding authority update adds EFF-011/012, EXE-009/010 and clarification of VER-007. Reuse the existing native/CMake test gates, introduce no new tooling runtime, and retain existing accepted roadmap scope. Pending authority lock until changed-input verification. Root facade, installed closure, source graph, existing regressions and examples require verification. Preserve all prior module and header names. Main branch consolidation authorized; no release publication requested.

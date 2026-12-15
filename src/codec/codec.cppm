@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/codec/codec.cppm
+ * @file src/codec/codec.cppm
  * @brief Internal typed mapping and service response validation contracts.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

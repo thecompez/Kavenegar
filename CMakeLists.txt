@@ -29,19 +29,20 @@ set(public_headers
     include/kavenegar/model.hpp
     include/kavenegar/transport.hpp)
 set(public_modules
-    src/kavenegar/json/json.cppm
-    src/kavenegar/model/model.cppm
-    src/kavenegar/transport/transport.cppm
-    src/kavenegar/sdk/sdk.cppm)
+    src/kavenegar.cppm
+    src/json/json.cppm
+    src/model/model.cppm
+    src/transport/transport.cppm
+    src/core/sdk.cppm)
 set(private_modules
-    src/kavenegar/codec/codec.cppm
-    src/kavenegar/rest/rest.cppm)
+    src/codec/codec.cppm
+    src/rest/rest.cppm)
 set(implementations
-    src/kavenegar/json/json.cpp
-    src/kavenegar/transport/curl_transport.cpp
-    src/kavenegar/sdk/sdk.cpp
-    src/kavenegar/codec/codec.cpp
-    src/kavenegar/rest/rest.cpp)
+    src/json/json.cpp
+    src/transport/curl_transport.cpp
+    src/core/sdk.cpp
+    src/codec/codec.cpp
+    src/rest/rest.cpp)
 target_sources(kavenegar
     PUBLIC FILE_SET public_headers TYPE HEADERS
         BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include"

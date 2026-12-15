@@ -85,3 +85,5 @@ Final exact-input requalification: [fabae21](https://github.com/thecompez/Kavene
 / [CI 49470639151](https://github.com/thecompez/Kavenegar/actions/runs/49470639151),
 all three jobs successful. The mixed peer uses the include-only public wrapper.
 Final checkpoint is metadata-only; acceptance remains 6/6.
+
+Source layout correction and root facade: implemented, changed-input verification pending. Prior acceptance evidence retained; no new product package or percentage claimed.

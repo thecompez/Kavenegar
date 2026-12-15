@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/json/json.cppm
+ * @file src/json/json.cppm
  * @brief Immutable JSON value interface and strict UTF-8 utilities.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

@@ -10,7 +10,7 @@
 
 #include <stdexcept>
 
-import kavenegar.sdk;
+import kavenegar;
 
 auto moduleRoundTrip(const kavenegar::sdk::Client& client) -> kavenegar::sdk::Result;
 

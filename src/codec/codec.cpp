@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/codec/codec.cpp
+ * @file src/codec/codec.cpp
  * @brief Native reflection mapping for service envelopes, records, and request options.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

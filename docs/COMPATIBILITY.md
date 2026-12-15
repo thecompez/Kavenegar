@@ -6,12 +6,14 @@ binary compatibility is promised.
 
 | Mode | Entry point | Target |
 |---|---|---|
-| Native import | `import kavenegar.sdk;` | `Kavenegar::Sdk` |
+| Native import | `import kavenegar;` or `import kavenegar.sdk;` | `Kavenegar::Sdk` |
 | Include-only wrapper | `#include <kavenegar/client.hpp>` | `Kavenegar::Headers` |
 | Import and include | direct import followed by guarded include | either target |
 | Multi-TU | native imports and wrapper consumers | `Kavenegar::Sdk` |
 
 All modes use the same entities owned by the four public named modules.
+The fifth public module, `kavenegar`, is a re-export-only facade. No existing
+entity attachment or include path changes.
 The header set contains four guarded imports and no duplicate declarations.
 Both targets name the same installed module provider; module scanning is
 mandatory. The failure in CI 49383633171 and 49385227000 was resolved by

@@ -13,7 +13,7 @@
 #include <iostream>
 #include <string>
 
-import kavenegar.sdk;
+import kavenegar;
 
 auto main() -> int
 {

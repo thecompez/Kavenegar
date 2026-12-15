@@ -1,5 +1,5 @@
 /**
- * @file src/kavenegar/rest/rest.cppm
+ * @file src/rest/rest.cppm
  * @brief Internal route preparation and multipart request contracts.
  * @copyright Copyright (c) 2019 Kambiz Asadzadeh
  * @par License

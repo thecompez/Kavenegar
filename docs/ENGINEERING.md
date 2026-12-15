@@ -108,3 +108,13 @@ package-manager fallback or global library changes. Static SDK link closure and
 actual relocated examples pass. Static curl, other providers/platforms and
 shared SDK are not qualified. Existing MIT notice retained; distribution-specific
 dependency licensing review remains outside engineering acceptance.
+
+## Responsibility-based source layout
+
+Public include paths remain under include/kavenegar; source files live directly
+in responsibility directories under src. The existing kavenegar.sdk owner is
+in src/core. src/kavenegar.cppm re-exports it without moving entity ownership.
+The five public interfaces are installed; private REST and codec are excluded.
+All moved units retain their source bodies and reflection metadata, except the
+corrected file path in the Doxygen header. No binary compatibility guarantee
+is inferred merely from the physical move.
