@@ -38,3 +38,21 @@ ctest --test-dir out/example-consumer --output-on-failure
 
 The same source files are used in the producer build and the independent consumer.
 See [API.md](../docs/API.md) for the other REST operations.
+
+## Include-based consumer
+
+```cpp
+#include <kavenegar/client.hpp>
+
+auto main() -> int
+{
+    const kavenegar::sdk::Client client{""};
+    const auto result = client.accountInfo();
+    return !result && result.error().kind ==
+        kavenegar::sdk::ErrorKind::InvalidInput ? 0 : 1;
+}
+```
+
+No network is needed: the empty key is rejected locally. Find the Headers
+component and link `Kavenegar::Headers`. The qualified GCC/CMake configuration
+discovers the guarded import itself. C++26 and module scanning remain required.

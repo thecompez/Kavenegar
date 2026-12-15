@@ -59,17 +59,24 @@ migration; do not convert them into accepted scope or release claims.
 
 | ID | Depends on | Acceptance | State |
 |---|---|---|---|
-| NAT-01 | HYG-03 | Move declarations and definitions to native owners; preserve source API and reflection | Implemented / unverified |
-| NAT-02 | NAT-01 | Single archive, import-based headers with explicit imports, actual graph and independent consumers | Implemented / unverified |
-| NAT-03 | NAT-02 | V4 builds, documentation, layout, ABI/version negatives | Pending verification |
+| NAT-01 | HYG-03 | Move declarations and definitions to native owners; preserve source API and reflection | Verified |
+| NAT-02 | NAT-01 | Single archive, import-based headers, actual graph and independent consumers | Verified |
+| NAT-03 | NAT-02 | V4 builds, documentation, layout, ABI/version negatives | Verified |
 
 Historical LIB/HYG evidence remains on 16e2dc6; it does not qualify the native
-candidate. Native acceptance 0/3 pending CI. No release or merge implied.
+candidate. Native acceptance 3/3 verified at 50cf27c, CI 49470230016. No release or merge implied.
 
 ## Finalization
 
 | ID | Scope | State |
 |---|---|---|
-| FIN-01 | Direct module-provider alias; header and native installed consumer verification | Candidate |
-| FIN-02 | Offline and opt-in live examples; independent example build | Candidate |
-| FIN-03 | Dependency link probe and new authority 21534aa | Candidate |
+| FIN-01 | Direct module-provider alias; header and native installed consumer verification | Verified |
+| FIN-02 | Offline and opt-in live examples; independent example build | Verified (live calls not executed) |
+| FIN-03 | Dependency link probe and new authority 21534aa | Verified |
+
+Current branch acceptance: NAT-01–03 and FIN-01–03, **6/6 (100%)**
+`██████████` for the selected native/finalization packages. Historical LIB/HYG
+acceptance remains separate. [V4 CI](https://github.com/thecompez/Kavenegar/actions/runs/49470230016)
+passed 66/66 CTest cases and six expected-failure package checks. No further
+approved tracked package remains; platform qualification, live service, fuzzing,
+additional dedicated DTOs and release publication are not claimed complete.

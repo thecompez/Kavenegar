@@ -88,3 +88,23 @@ are retained. Independent requalification is required; do not inherit prior ABI
 or consumer-mode claims. The prior accepted branch remains unchanged.
 
 The first native candidate passed producer Debug/Release and layout but failed relocated import-only header dependency discovery (CI 49383633171). The wrappers were temporarily removed. At the owner's request, restore them with the explicit direct-import prerequisite required by GCC/CMake scanning. The prior independently textual branch remains available. Requalify the native and wrapper package modes and Doxygen.
+
+## Final native package and dependency strategy
+
+Native named modules own all public declarations. The installed header
+wrappers import those owners; Kavenegar::Headers directly aliases Kavenegar::Sdk.
+The intermediate INTERFACE target prevented CMake from scheduling a provider BMI.
+CI 49470230016 proves native, wrapper and include-only consumption after relocation.
+The older header/global-module architecture above is historical, not active.
+
+Authority 21534aaec0063af4a8eb5efe502a98a7835a6dc3 adds BLD-024–026 and VER-021. The selected provider is
+compatible installed libcurl >= 7.85 via CURL::libcurl. Qualified binary:
+Debian sid system shared libcurl 8.24.0, GCC 16.2.0, Linux x86-64, default
+libstdc++ ABI, Debug and Release. RequireCurlLink.cmake compiles/links real
+curl_version_info, curl_easy_init and curl_easy_cleanup symbols at producer
+and installed-consumer configure. This is representative C-linkage evidence,
+not a universal C++ ABI guarantee. No dependency source integration, downloads,
+package-manager fallback or global library changes. Static SDK link closure and
+actual relocated examples pass. Static curl, other providers/platforms and
+shared SDK are not qualified. Existing MIT notice retained; distribution-specific
+dependency licensing review remains outside engineering acceptance.

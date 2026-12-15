@@ -20,7 +20,7 @@ ctest --test-dir out/debug --output-on-failure --no-tests=error
 Source integration: `add_subdirectory(Kavenegar)`, link `Kavenegar::Sdk`, and
 `import kavenegar.sdk;`.
 
-Installed static package (2.0.0 native-ownership candidate; verification tracked in the roadmap):
+Installed static package (2.0.0 native ownership; qualified on GCC 16.2.0 / CMake 4.4.5 / Linux x86-64):
 
 ```sh
 cmake --install out/debug --prefix /path/to/sdk
@@ -88,26 +88,28 @@ Do not log keys, request URLs, or raw response bodies. Sending messages can incu
 
 [REST API contracts](docs/API.md) · [Engineering decisions](docs/ENGINEERING.md) · [Roadmap](docs/ROADMAP.md) · [Execution state](docs/EXECUTION_STATE.md)
 
-MIT license. This branch is a migration candidate, not a published release.
+MIT license. Version 2.0.0 is verified in the documented configuration; no release has been published.
 
 The repository's source organization is described in [engineering](docs/ENGINEERING.md).
 ## Import-based headers
 
 The four headers in `include/kavenegar/` contain only guarded imports. With
-GCC 16.2 and CMake 4.4, put a direct import in each consuming translation unit
-before including its wrapper so the dependency scanner discovers the BMI:
+the qualified GCC 16.2 / CMake 4.4 toolchain, use either `import kavenegar.sdk;`
+or ordinary include syntax:
 
 ```cpp
-import kavenegar.sdk;
-
 #include <kavenegar/client.hpp>
 ```
 
-Link `Kavenegar::Headers` (installed component `Headers`) or `Kavenegar::Sdk`;
-both require module scanning. Direct import alone is preferred for new code.
-Include-only consumption without a direct import is not qualified. The previous
-independently textual C++26 package remains on `modernize/cpp26-sdk`.
-Rebuild all consumers and do not mix 1.0.0 and 2.0.0 binaries.
+```cmake
+find_package(Kavenegar 2.0.0 EXACT CONFIG REQUIRED COMPONENTS Headers)
+target_link_libraries(my_app PRIVATE Kavenegar::Headers)
+```
+
+Headers directly aliases Sdk; no separate direct import is required.
+Both modes require C++26 and module scanning, not independently textual or
+module-free compatibility. The previous textual C++26 package remains on
+`modernize/cpp26-sdk`. Rebuild all consumers; do not mix 1.0.0 and 2.0.0 binaries.
 
 ## Usage examples
 

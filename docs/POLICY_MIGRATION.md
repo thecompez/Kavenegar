@@ -57,3 +57,14 @@ native-first design under MOD-025–030. A separate development branch preserves
 the previously qualified textual/ABI contract; the new candidate moves the
 public ownership rather than silently replacing the earlier package. The pin
 remains unchanged and previous verification is historical for this branch.
+
+## Dependency strategy migration (accepted)
+
+18a1ad26374e67b23c104d8b88c95273bbc86c03 -> 21534aaec0063af4a8eb5efe502a98a7835a6dc3
+(one forward commit). Add BLD-024–026 and VER-021; retain prior selections.
+Installed upstream CURL::libcurl is the sole provider. A real executable link
+probe and independently relocated consumers qualify its C API link closure.
+CI 49470230016 at 50cf27c passed both configurations, source layout and Doxygen.
+37 selected rule identifiers and schema shape checked. Native migration CLI
+not executed locally; no exception. Upstream is unsigned; provenance is the
+owner repository and ancestry. No cross-toolchain C++ binary claim.

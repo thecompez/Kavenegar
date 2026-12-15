@@ -174,3 +174,22 @@ operations require explicit operator confirmation. Latest authority 21534aa adds
 BLD-024–026 and VER-021; libcurl is a compatible installed C package via
 CURL::libcurl with a representative executable link probe, not a C++ ABI guarantee.
 No dependency source integration or new package manager. Pending lock until CI passes.
+
+## Accepted finalization evidence
+
+Executable-input revision: 50cf27c893f6b4de9540b7fe2c0703ec9a39154b. [CI 49470230016](https://github.com/thecompez/Kavenegar/actions/runs/49470230016)
+completed successfully in Debug (152288429613), Release (152288429988) and
+source-layout (152288430169). Both builds: producer 6/6, native installed 8/8,
+explicit import plus wrappers 8/8, include-only 8/8, multi-TU 2/2, independent
+published examples 1/1 = 33/33 per configuration, 66/66 total; three negative
+package checks per configuration. Producer and each consumer configure linked
+real libcurl symbols. Release Doxygen HTML/XML and source layout with the new
+pinned authority passed. Offline examples ran without a key or network; live
+example built but no live calls executed. The Headers alias fixed module
+scheduling; all four include-only wrappers passed. The old branch and master
+are unchanged. Package 2.0.0 is not a published release. All 37 selected rule
+IDs and lock schema shape checked; upstream 21534aaec0063af4a8eb5efe502a98a7835a6dc3 is unsigned, a
+direct descendant of 18a1ad2. Native policy CLI migration not run locally.
+No policy exceptions. Final documentation clarifies header discovery and records
+the verified provider; rerun CI for corrected Doxygen inputs and include-only
+peer TU before claiming exact final-tree success.
