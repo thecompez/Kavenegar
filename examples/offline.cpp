@@ -19,16 +19,17 @@ auto main() -> int
 {
     using namespace kavenegar::sdk;
 
-    const Client client{"DEMO_KEY", [](const Request& request) -> TransportResult {
-                            if (request.url.find("/account/info.json") != std::string::npos) {
-                                return HttpResponse{
-                                    200,
-                                    R"({"return":{"status":200,"message":"ok"},"entries":{"remaincredit":1000,"expiredate":2000000000,"type":"master"}})"};
-                            }
-                            return HttpResponse{
-                                200,
-                                R"({"return":{"status":200,"message":"ok"},"entries":[{"messageid":42,"status":1}]})"};
-                        }};
+    const Client client{
+        "DEMO_KEY", [](const Request& request) -> TransportResult {
+            if (request.url.find("/account/info.json") != std::string::npos) {
+                return HttpResponse{
+                    200,
+                    R"({"return":{"status":200,"message":"ok"},"entries":{"remaincredit":1000,"expiredate":2000000000,"type":"master"}})"};
+            }
+            return HttpResponse{
+                200,
+                R"({"return":{"status":200,"message":"ok"},"entries":[{"messageid":42,"status":1}]})"};
+        }};
 
     SendOptions sendOptions{};
     sendOptions.sender = "100";
@@ -48,9 +49,7 @@ auto main() -> int
         return 3;
     }
 
-    const std::array batch{
-        Sms{"09120000000", "100", "First"},
-        Sms{"09120000001", "100", "Second"}};
+    const std::array batch{Sms{"09120000000", "100", "First"}, Sms{"09120000001", "100", "Second"}};
     BatchOptions batchOptions{};
     batchOptions.localMessageIds = {201, 202};
     if (!client.sendArray(batch, batchOptions)) {

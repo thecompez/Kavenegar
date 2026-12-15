@@ -43,7 +43,7 @@ file(COPY "${ROOT}/tests/consumers/CMakeLists.txt"
           "${ROOT}/tests/json_tests.cpp"
           "${ROOT}/tests/reflection_tests.cpp"
      DESTINATION "${work}/source")
-foreach(mode IN ITEMS modules wrappers multi-tu)
+foreach(mode IN ITEMS modules wrappers include-only multi-tu)
     run("${CMAKE_COMMAND}" -S "${work}/source" -B "${work}/${mode}" -G Ninja
         "-DCMAKE_CXX_COMPILER=${COMPILER}" "-DCMAKE_BUILD_TYPE=${CONFIG}"
         "-DCMAKE_PREFIX_PATH=${work}/relocated" "-DMODE=${mode}"
