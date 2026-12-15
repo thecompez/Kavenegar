@@ -113,8 +113,8 @@ target_link_libraries(my_app PRIVATE Kavenegar::Headers)
 
 Headers directly aliases Sdk; no separate direct import is required.
 Both modes require C++26 and module scanning, not independently textual or
-module-free compatibility. The previous textual C++26 package remains on
-`modernize/cpp26-sdk`. Rebuild all consumers; do not mix 1.0.0 and 2.0.0 binaries.
+module-free compatibility. The previous textual C++26 package is preserved at historical revision
+[`16e2dc6`](https://github.com/thecompez/Kavenegar/tree/16e2dc67924e854cc2d1614afc71edd96436fcc5). Rebuild all consumers; do not mix 1.0.0 and 2.0.0 binaries.
 
 ## Usage examples
 

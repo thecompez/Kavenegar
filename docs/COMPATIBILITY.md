@@ -1,8 +1,7 @@
 # Native consumer contract (MOD-015–030)
 
-Version 2.0.0 retains the native module-owned API. The previous independently
-textual 1.0.0 branch `modernize/cpp26-sdk` remains unchanged; no cross-version
-binary compatibility is promised.
+Version 2.0.0 retains the native module-owned API. The previous independently textual 1.0.0 implementation is retained in Git history at
+[`16e2dc6`](https://github.com/thecompez/Kavenegar/tree/16e2dc67924e854cc2d1614afc71edd96436fcc5); no cross-version binary compatibility is promised.
 
 | Mode | Entry point | Target |
 |---|---|---|
