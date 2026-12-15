@@ -1,13 +1,3 @@
-/**
- * @file tests/rest_tests.cpp
- * @brief Offline REST route, request, and validation contracts.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
- */
-
-// SPDX-License-Identifier: MIT
-
 #include <array>
 #include <cstddef>
 #include <cstdint>

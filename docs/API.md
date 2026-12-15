@@ -1,5 +1,7 @@
 # REST API contracts
 
+**English** | [فارسی](API.fa.md)
+
 All public operations use one native module-owned implementation through
 `import kavenegar;` (or the existing `import kavenegar.sdk;`). The optional `#include <kavenegar/client.hpp>` wrapper works without a separate
 import on the qualified GCC/CMake toolchain, with module scanning enabled.

@@ -1,13 +1,3 @@
-/**
- * @file tests/consumers/import_order.cpp
- * @brief Installed constituent-before-facade import type identity test.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
- */
-
-// SPDX-License-Identifier: MIT
-
 #include <concepts>
 
 import kavenegar.model;

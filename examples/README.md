@@ -1,5 +1,7 @@
 # Usage examples
 
+**English** | [فارسی](README.fa.md)
+
 C++26 with GCC 16.2+, CMake 4.4+, Ninja and libcurl. No external JSON library.
 
 ## Offline (no account, no network)

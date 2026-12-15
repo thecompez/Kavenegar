@@ -1,15 +1,15 @@
-/**
- * @file include/kavenegar/client.hpp
- * @brief Import-based convenience header for kavenegar.sdk.
- * @details Include at global namespace scope. The qualified GCC/CMake toolchain
- * discovers the import when linked to the owning module provider. C++26 module
- * scanning is required; this is not an independently textual API.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
+/*!
+ * @file        client.hpp
+ * @brief       This file is part of the Kavenegar C++ SDK.
+ * @details     Provides the include-based entry point for the native client API.
+ *              Requires a C++26 module-capable toolchain and dependency scanning;
+ *              the owning module retains all declarations.
+ *
+ * @author      <a href='https://github.com/thecompez'>Kambiz Asadzadeh</a>
+ * @since       2.0.0
+ * @copyright   Copyright (c) 2019 Kambiz Asadzadeh
+ * @license     https://github.com/thecompez/Kavenegar/blob/main/LICENSE
  */
-
-// SPDX-License-Identifier: MIT
 
 #ifndef KAVENEGAR_CLIENT_HPP
 #define KAVENEGAR_CLIENT_HPP

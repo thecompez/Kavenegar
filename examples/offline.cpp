@@ -1,13 +1,3 @@
-/**
- * @file examples/offline.cpp
- * @brief Offline SMS, verification, batch, status and account examples.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
- */
-
-// SPDX-License-Identifier: MIT
-
 #include <array>
 #include <cstdint>
 #include <iostream>

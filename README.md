@@ -1,5 +1,7 @@
 # Kavenegar C++26 SDK
 
+**English** | [فارسی](README.fa.md)
+
 Native-module synchronous SDK for the [Kavenegar REST API](https://kavenegar.com/rest.html).
 The only direct external library is libcurl for HTTPS/TLS. JSON parsing, encoding, DTO
 mapping and compile-time route validation are implemented in standard C++.
@@ -86,8 +88,9 @@ cmake --build out/debug --target kavenegar_docs
 ```
 
 HTML output: `out/debug/docs/html/index.html`. XML output is generated as well.
-Warnings are treated as documentation failures. File headers include ownership, MIT licensing
-and module responsibility; public operation contracts describe lifetimes, errors and side effects.
+Warnings are treated as documentation failures. Declaration files use aligned Doxygen blocks
+with module responsibility and verified licensing information. Implementation sources omit file
+boilerplate. Public contracts describe lifetimes, errors and side effects.
 
 Do not log keys, request URLs, or raw response bodies. Sending messages can incur charges.
 

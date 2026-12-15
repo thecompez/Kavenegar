@@ -1,13 +1,3 @@
-/**
- * @file src/rest/rest.cpp
- * @brief Compile-time route materialization, request validation, and form encoding.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
- */
-
-// SPDX-License-Identifier: MIT
-
 module;
 
 #include <algorithm>

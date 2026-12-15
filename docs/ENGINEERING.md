@@ -118,3 +118,7 @@ The five public interfaces are installed; private REST and codec are excluded.
 All moved units retain their source bodies and reflection metadata, except the
 corrected file path in the Doxygen header. No binary compatibility guarantee
 is inferred merely from the physical move.
+
+## Declaration documentation convention
+
+Aligned `/*! ... */` blocks with `@` commands belong to declaration files (.hpp and .cppm). Ordinary .cpp files omit the repeated file block and standalone SPDX comment. The owner-approved MIT notice and full license remain in LICENSE, installed with the package. Doxygen's `license` alias expands to a license paragraph. Canonical public declarations retain their existing semantic contracts. Persian and English user guides are separate from English source documentation.

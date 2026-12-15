@@ -1,5 +1,5 @@
-/**
- * @mainpage Kavenegar C++26 SDK
+/*!
+ * @mainpage    Kavenegar C++26 SDK
  *
  * Import `kavenegar` (or `kavenegar.sdk`) and link the CMake target `Kavenegar::Sdk`.
  *

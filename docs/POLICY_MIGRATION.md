@@ -72,3 +72,7 @@ owner repository and ancestry. No cross-toolchain C++ binary claim.
 ## Layout clarification migration (accepted)
 
 21534aaec0063af4a8eb5efe502a98a7835a6dc3 -> 2147df30c98d4d170524b4ddcbbf8a49505e03f2. Three forward commits, no divergence. Upstream PR 7 passed 9/9 on its candidate. The layout clarification under ARC-007 and MOD-028 preserves public names and ownership. EFF-011/012 and EXE-009/010 apply across C++ consumers; this change uses existing CMake/CTest gates, no Python tooling or unrelated support backlog. VER-007 distinguishes documentation-only verification from executable changes. No exception. SDK CI 49473853073 at 74ba019 passed all three jobs; authority lock promoted. The final metadata commit preserves all executable and documentation generator inputs.
+
+## Declaration documentation convention
+
+2147df30c98d4d170524b4ddcbbf8a49505e03f2 -> 6ef9d986dc1202b65e89af5bb1f1462e41bada4d. SYN-031/032 now require aligned declaration-only Doxygen documentation and prohibit repeated .cpp/SPDX boilerplate, while preserving required notices. Owner explicitly approved this migration. Kavenegar's LICENSE is unchanged and installed; no third-party notice is removed. Pending qualification against the revised authority before promotion.

@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: thecompez/ai-for-modern-cpp
-          ref: 2147df30c98d4d170524b4ddcbbf8a49505e03f2
+          ref: 6ef9d986dc1202b65e89af5bb1f1462e41bada4d
           path: out/authority
           persist-credentials: false
       - name: Build pinned source audit tool

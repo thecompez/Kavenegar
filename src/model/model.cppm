@@ -1,12 +1,17 @@
-/**
- * @file src/model/model.cppm
- * @brief Domain records, service error contracts, and reflected REST schemas.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
+/*!
+ * @file        model.cppm
+ * @brief       This file is part of the Kavenegar C++ SDK.
+ * @details     Owns domain records, service errors, request options and
+ *              the annotated endpoint and wire-field contracts.
+ *
+ *              Reflection derives mapping and validation from these declarations;
+ *              the model performs no network I/O.
+ *
+ * @author      <a href='https://github.com/thecompez'>Kambiz Asadzadeh</a>
+ * @since       2.0.0
+ * @copyright   Copyright (c) 2019 Kambiz Asadzadeh
+ * @license     https://github.com/thecompez/Kavenegar/blob/main/LICENSE
  */
-
-// SPDX-License-Identifier: MIT
 
 module;
 
@@ -18,9 +23,9 @@ module;
 #include <utility>
 #include <vector>
 
-/**
- * @module kavenegar.model
- * @brief Canonical named-module owner of the model API.
+/*!
+ * @module      kavenegar.model
+ * @brief       Canonical named-module owner of the model API.
  */
 export module kavenegar.model;
 
@@ -28,7 +33,7 @@ export import kavenegar.json;
 
 export namespace kavenegar::model {
 
-/** Recoverable failure category at the SDK boundary. */
+/*! Recoverable failure category at the SDK boundary. */
 enum class ErrorKind {
     InvalidInput, ///< Local validation rejected the input.
     Transport,    ///< HTTPS exchange could not be completed.
@@ -37,61 +42,61 @@ enum class ErrorKind {
     Api           ///< Non-success Kavenegar service status.
 };
 
-/** Failure details. A response body or server message may contain private data. */
+/*! Failure details. A response body or server message may contain private data. */
 struct Error {
-    /** @brief Recoverable failure category. */
+    /*! @brief Recoverable failure category. */
     ErrorKind kind{};
-    /** @brief Category-specific curl, HTTP, or service status; zero for local validation. */
+    /*! @brief Category-specific curl, HTTP, or service status; zero for local validation. */
     long code{};
-    /** @brief Human-readable error diagnostic; may contain private data. */
+    /*! @brief Human-readable error diagnostic; may contain private data. */
     std::string message;
-    /** @brief Owned response bytes; redact before logging. */
+    /*! @brief Owned response bytes; redact before logging. */
     std::string responseBody;
-    /** @brief Service status when the envelope is available. */
+    /*! @brief Service status when the envelope is available. */
     std::optional<int> apiStatus;
 };
 
-/** JSON value type used for REST entries and metadata. */
+/*! JSON value type used for REST entries and metadata. */
 using JsonValue = kavenegar::json::Value;
 
-/** JSON type discriminator. */
+/*! JSON type discriminator. */
 using JsonType = kavenegar::json::Type;
 
-/** Validated successful API envelope, with the original response body for diagnostics.
+/*! Validated successful API envelope, with the original response body for diagnostics.
  * The entries and metadata can be objects, arrays, or null.
  */
 struct Response {
-    /** @brief HTTP response status, 200 for validated success. */
+    /*! @brief HTTP response status, 200 for validated success. */
     long status{};
-    /** @brief Owned response bytes; may contain private data. */
+    /*! @brief Owned response bytes; may contain private data. */
     std::string body;
-    /** @brief Kavenegar return.status, 200 for validated success. */
+    /*! @brief Kavenegar return.status, 200 for validated success. */
     int apiStatus{};
-    /** @brief Service return.message; may contain private data. */
+    /*! @brief Service return.message; may contain private data. */
     std::string message;
-    /** @brief Parsed service result, or JSON null. */
+    /*! @brief Parsed service result, or JSON null. */
     JsonValue entries;
-    /** @brief Optional service metadata as JSON. */
+    /*! @brief Optional service metadata as JSON. */
     JsonValue metadata;
 };
 
-/** Media data owned by a synchronous request. */
+/*! Media data owned by a synchronous request. */
 struct Upload {
-    /** @brief Filename for the multipart File field. */
+    /*! @brief Filename for the multipart File field. */
     std::string filename;
-    /** @brief Declared JPEG, GIF or MP4 media type. */
+    /*! @brief Declared JPEG, GIF or MP4 media type. */
     std::string mimeType;
-    /** @brief Owned media payload subject to size limits. */
+    /*! @brief Owned media payload subject to size limits. */
     std::vector<std::byte> bytes;
 };
 
-/** Recoverable SDK result. */
+/*! Recoverable SDK result. */
 using Result = std::expected<Response, Error>;
 
-/** Owned, unencoded wire parameters. Names are validated against the endpoint. */
+/*! Owned, unencoded wire parameters. Names are validated against the endpoint. */
 using Parameters = std::vector<std::pair<std::string, std::string>>;
 
-/** @brief HTTP methods used by the service. */
+/*! @brief HTTP methods used by the service. */
 enum class Method {
     Get,   ///< Retrieve data through URL query parameters.
     Post,  ///< Submit form or multipart data.
@@ -100,18 +105,18 @@ enum class Method {
 
 namespace schema {
 
-/**
- * @brief Compile-time wire-name override for a reflected model member.
- * @details Owns its null-terminated name in structural storage.
+/*!
+ * @brief       Compile-time wire-name override for a reflected model member.
+ * @details     Owns its null-terminated name in structural storage.
  */
 struct WireName final {
     char value[48]{}; ///< Service field name.
 };
 
-/**
- * @brief Compile-time REST contract attached to an endpoint enumerator.
- * @details Required and optional names are case-sensitive, space-delimited service keys.
- * The path excludes the API key, host, and .json suffix.
+/*!
+ * @brief       Compile-time REST contract attached to an endpoint enumerator.
+ * @details     Required and optional names are case-sensitive, space-delimited service keys.
+ *              The path excludes the API key, host, and .json suffix.
  */
 struct RouteSpec final {
     char path[48]{};      ///< Relative service path.
@@ -123,7 +128,7 @@ struct RouteSpec final {
 
 }
 
-/** @brief Closed REST catalog; each enumerator owns exactly one route contract. */
+/*! @brief Closed REST catalog; each enumerator owns exactly one route contract. */
 enum class Endpoint {
     Send[[= schema::RouteSpec{
         "sms/send",
@@ -248,97 +253,97 @@ enum class Endpoint {
     GetDate[[= schema::RouteSpec{"utils/getdate", Method::Get, "", ""}]] ///< utils/getdate.
 };
 
-/** Optional simple SMS parameters, encoded as UTF-8. */
+/*! Optional simple SMS parameters, encoded as UTF-8. */
 struct SendOptions {
-    /** @brief Sender line, absent means unspecified when optional. */
+    /*! @brief Sender line, absent means unspecified when optional. */
     std::optional<std::string> sender;
-    /** @brief Unix timestamp in seconds, absent means unspecified. */
+    /*! @brief Unix timestamp in seconds, absent means unspecified. */
     std::optional<std::int64_t> date;
-    /** @brief Comma-separated positive local IDs matched to recipients. */
+    /*! @brief Comma-separated positive local IDs matched to recipients. */
     [[= schema::WireName{"localid"}]] std::optional<std::string> localId;
-    /** @brief Application-defined message tag. */
+    /*! @brief Application-defined message tag. */
     std::optional<std::string> tag;
-    /** @brief Service delivery policy. */
+    /*! @brief Service delivery policy. */
     std::optional<std::string> policy;
-    /** @brief Numeric service delivery type; absent omits the field. */
+    /*! @brief Numeric service delivery type; absent omits the field. */
     std::optional<int> type;
-    /** @brief Optional message-visibility flag. */
+    /*! @brief Optional message-visibility flag. */
     std::optional<bool> hide;
-    /** @brief Optional service media identifier. */
+    /*! @brief Optional service media identifier. */
     [[= schema::WireName{"mediaid"}]] std::optional<std::string> mediaId;
 };
 
-/** One SMS in a group send. */
+/*! One SMS in a group send. */
 struct Sms {
-    /** @brief Recipient number, represented as text. */
+    /*! @brief Recipient number, represented as text. */
     std::string receptor;
-    /** @brief Required sender line for this batch item. */
+    /*! @brief Required sender line for this batch item. */
     std::string sender;
-    /** @brief Nonempty UTF-8 SMS body; may contain private data. */
+    /*! @brief Nonempty UTF-8 SMS body; may contain private data. */
     std::string message;
 };
 
-/** Optional group send parameters. Parallel arrays must match the message count. */
+/*! Optional group send parameters. Parallel arrays must match the message count. */
 struct BatchOptions {
-    /** @brief Unix timestamp in seconds, absent means unspecified. */
+    /*! @brief Unix timestamp in seconds, absent means unspecified. */
     std::optional<std::int64_t> date;
-    /** @brief Parallel message type codes; empty omits the field. */
+    /*! @brief Parallel message type codes; empty omits the field. */
     [[= schema::WireName{"type"}]] std::vector<int> types;
-    /** @brief Parallel positive local IDs; empty omits the field. */
+    /*! @brief Parallel positive local IDs; empty omits the field. */
     [[= schema::WireName{"localmessageids"}]] std::vector<std::int64_t> localMessageIds;
-    /** @brief Optional message-visibility flag. */
+    /*! @brief Optional message-visibility flag. */
     std::optional<bool> hide;
-    /** @brief Application-defined message tag. */
+    /*! @brief Application-defined message tag. */
     std::optional<std::string> tag;
-    /** @brief Service delivery policy. */
+    /*! @brief Service delivery policy. */
     std::optional<std::string> policy;
-    /** @brief Optional service media identifier. */
+    /*! @brief Optional service media identifier. */
     [[= schema::WireName{"mediaid"}]] std::optional<std::string> mediaId;
 };
 
-/** Verification template parameters. */
+/*! Verification template parameters. */
 struct VerifyOptions {
-    /** @brief Optional secondary verification token. */
+    /*! @brief Optional secondary verification token. */
     std::optional<std::string> token2;
-    /** @brief Optional third verification token. */
+    /*! @brief Optional third verification token. */
     std::optional<std::string> token3;
-    /** @brief Optional extended verification token 10. */
+    /*! @brief Optional extended verification token 10. */
     std::optional<std::string> token10;
-    /** @brief Optional extended verification token 20. */
+    /*! @brief Optional extended verification token 20. */
     std::optional<std::string> token20;
-    /** @brief Verification delivery channel, e.g. sms; absent uses service default. */
+    /*! @brief Verification delivery channel, e.g. sms; absent uses service default. */
     std::optional<std::string> type;
-    /** @brief Application-defined message tag. */
+    /*! @brief Application-defined message tag. */
     std::optional<std::string> tag;
 };
 
-/** Common message record; fields absent from status-only or inbound records are optional. */
+/*! Common message record; fields absent from status-only or inbound records are optional. */
 struct Message {
-    /** @brief Positive service-generated 64-bit ID; default zero is not a valid decoded ID. */
+    /*! @brief Positive service-generated 64-bit ID; default zero is not a valid decoded ID. */
     [[= schema::WireName{"messageid"}]] std::int64_t messageId{};
-    /** @brief Message text when returned by the service. */
+    /*! @brief Message text when returned by the service. */
     [[= schema::WireName{"message"}]] std::optional<std::string> text;
-    /** @brief Service delivery status code, absent if not returned. */
+    /*! @brief Service delivery status code, absent if not returned. */
     std::optional<std::int64_t> status;
-    /** @brief Service delivery status description. */
+    /*! @brief Service delivery status description. */
     [[= schema::WireName{"statustext"}]] std::optional<std::string> statusText;
-    /** @brief Sender line, absent means unspecified when optional. */
+    /*! @brief Sender line, absent means unspecified when optional. */
     std::optional<std::string> sender;
-    /** @brief Recipient number, represented as text. */
+    /*! @brief Recipient number, represented as text. */
     std::optional<std::string> receptor;
-    /** @brief Unix timestamp in seconds, absent means unspecified. */
+    /*! @brief Unix timestamp in seconds, absent means unspecified. */
     std::optional<std::int64_t> date;
-    /** @brief Service-reported cost when available. */
+    /*! @brief Service-reported cost when available. */
     std::optional<std::int64_t> cost;
 };
 
-/** Account information with credit in Iranian rials and Unix expiry time. */
+/*! Account information with credit in Iranian rials and Unix expiry time. */
 struct Account {
-    /** @brief Remaining credit in Iranian rials. */
+    /*! @brief Remaining credit in Iranian rials. */
     [[= schema::WireName{"remaincredit"}]] std::int64_t remainingCredit{};
-    /** @brief Account expiry as Unix seconds. */
+    /*! @brief Account expiry as Unix seconds. */
     [[= schema::WireName{"expiredate"}]] std::int64_t expiryDate{};
-    /** @brief Service-reported account type, such as master. */
+    /*! @brief Service-reported account type, such as master. */
     std::string type;
 };
 

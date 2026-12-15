@@ -1,13 +1,3 @@
-/**
- * @file src/codec/codec.cpp
- * @brief Native reflection mapping for service envelopes, records, and request options.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
- */
-
-// SPDX-License-Identifier: MIT
-
 module;
 
 #include <concepts>

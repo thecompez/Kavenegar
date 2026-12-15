@@ -1,13 +1,3 @@
-/**
- * @file examples/live.cpp
- * @brief Explicit opt-in live account, SMS and OTP commands.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
- */
-
-// SPDX-License-Identifier: MIT
-
 #include <cstdlib>
 #include <expected>
 #include <iostream>

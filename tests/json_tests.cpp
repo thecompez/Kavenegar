@@ -1,13 +1,3 @@
-/**
- * @file tests/json_tests.cpp
- * @brief Native JSON parser regression and boundary tests.
- * @copyright Copyright (c) 2019 Kambiz Asadzadeh
- * @par License
- * MIT (see LICENSE in the repository root).
- */
-
-// SPDX-License-Identifier: MIT
-
 #include <cstdint>
 #include <limits>
 #include <optional>
